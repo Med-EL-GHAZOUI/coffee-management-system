@@ -8,8 +8,14 @@ import com.cafe.desktop.components.Ui;
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import javafx.scene.control.TextInputDialog;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.util.*;
 
 /** Définition des écrans de gestion (colonnes, formulaires, actions). */
@@ -44,6 +50,12 @@ public final class Management {
             values.put("variants", variants((String) values.get("variants"), row));
             view.call(() -> api.put("/api/products/" + row.get("id").asText(), values));
         }));
+        view.onSelected("Photo", row -> photo(view, row));
+        view.onSelected("Retirer la photo", row -> {
+            if (Ui.confirm("Retirer la photo de " + row.get("name").asText() + " ?")) {
+                view.call(() -> api.delete("/api/products/" + row.get("id").asText() + "/photo"));
+            }
+        });
         view.onSelected("Recette", row -> recipe(view, row));
         view.onSelected("Supprimer", row -> {
             if (Ui.confirm("Supprimer " + row.get("name").asText() + " ?")) {
@@ -51,6 +63,25 @@ public final class Management {
             }
         });
         return view;
+    }
+
+    private void photo(CrudView view, JsonNode product) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Photo de " + product.get("name").asText());
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images JPEG ou PNG",
+                "*.jpg", "*.jpeg", "*.png"));
+        File file = chooser.showOpenDialog(view.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        view.call(() -> {
+            try {
+                return api.put("/api/products/" + product.get("id").asText() + "/photo",
+                        Files.readAllBytes(file.toPath()));
+            } catch (IOException e) {
+                throw new UncheckedIOException("Fichier illisible : " + file.getName(), e);
+            }
+        });
     }
 
     private static String variantsText(JsonNode product) {

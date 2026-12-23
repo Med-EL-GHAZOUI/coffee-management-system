@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -19,8 +20,10 @@ import javafx.scene.layout.*;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /** Point de vente. Les montants affichés sont indicatifs : le serveur recalcule tous les prix. */
 public class PosView extends BorderPane {
@@ -44,6 +47,7 @@ public class PosView extends BorderPane {
     private final ComboBox<String> method = new ComboBox<>();
 
     private final List<Line> cart = new ArrayList<>();
+    private final Map<String, CompletableFuture<Image>> photos = new HashMap<>();
     private JsonNode products = ApiClient.JSON.createArrayNode();
     private JsonNode supplements = ApiClient.JSON.createArrayNode();
     private String category;
@@ -225,6 +229,9 @@ public class PosView extends BorderPane {
 
     private javafx.scene.Node picture(JsonNode product) {
         String url = product.path("imageUrl").asText("");
+        if (url.startsWith("/api/")) {
+            return uploaded(url);
+        }
         if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file:")) {
             ImageView view = new ImageView(new Image(url, 90, 90, true, true, true));
             view.setFitHeight(90);
@@ -235,6 +242,24 @@ public class PosView extends BorderPane {
         Label initial = Ui.label(product.get("name").asText().substring(0, 1).toUpperCase(Locale.ROOT), "title");
         initial.setMinHeight(90);
         return initial;
+    }
+
+    /** Photo envoyée au serveur : chargée avec le jeton, une seule fois par version. */
+    private ImageView uploaded(String path) {
+        ImageView view = new ImageView();
+        view.setFitHeight(90);
+        view.setFitWidth(90);
+        view.setPreserveRatio(true);
+        photos.computeIfAbsent(path, p -> CompletableFuture.supplyAsync(
+                        () -> new Image(new ByteArrayInputStream(api.bytes(p)), 90, 90, true, true)))
+                .whenComplete((image, error) -> Platform.runLater(() -> {
+                    if (error == null) {
+                        view.setImage(image);
+                    } else {
+                        photos.remove(path); // nouvel essai au prochain affichage
+                    }
+                }));
+        return view;
     }
 
     private void add(JsonNode product) {

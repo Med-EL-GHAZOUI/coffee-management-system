@@ -79,6 +79,10 @@ public class ApiClient {
         return call("DELETE", path, null);
     }
 
+    public byte[] bytes(String path) {
+        return authorized("GET", path, null).body();
+    }
+
     public String text(String path) {
         return new String(authorized("GET", path, null).body(), StandardCharsets.UTF_8);
     }
@@ -129,7 +133,10 @@ public class ApiClient {
             if (token != null) {
                 request.header("Authorization", "Bearer " + token);
             }
-            if (body != null) {
+            if (body instanceof byte[] file) {
+                request.header("Content-Type", "application/octet-stream")
+                        .method(method, HttpRequest.BodyPublishers.ofByteArray(file));
+            } else if (body != null) {
                 request.header("Content-Type", "application/json")
                         .method(method, HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body)));
             } else {

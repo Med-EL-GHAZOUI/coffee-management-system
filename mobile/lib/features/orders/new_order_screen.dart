@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/async_list.dart';
 import '../../core/theme.dart';
 import '../../providers/providers.dart';
+import 'product_photo.dart';
 import 'order_draft.dart';
 
 class NewOrderScreen extends ConsumerStatefulWidget {
@@ -61,6 +62,7 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
                   if (p['available'] == true)
                     Card(
                       child: ListTile(
+                        leading: ProductPhoto(p['imageUrl'] as String?),
                         title: Text(p['name']),
                         subtitle: Text(money(p['currentPrice'])),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [

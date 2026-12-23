@@ -49,6 +49,9 @@ Base : `http://<serveur>:8080`. En-tête `Authorization: Bearer <accessToken>`, 
 | POST | `/api/products` |
 | DELETE | `/api/products/{id}` |
 | PUT | `/api/products/{id}` |
+| GET | `/api/products/{id}/photo` |
+| PUT | `/api/products/{id}/photo` |
+| DELETE | `/api/products/{id}/photo` |
 | GET | `/api/purchases` |
 | POST | `/api/purchases` |
 | POST | `/api/purchases/{id}/cancel` |
@@ -75,5 +78,8 @@ Base : `http://<serveur>:8080`. En-tête `Authorization: Bearer <accessToken>`, 
 | GET | `/api/users` |
 | POST | `/api/users` |
 | PUT | `/api/users/{id}` |
+
+La photo s’envoie en corps brut (`application/octet-stream`), JPEG ou PNG, 5 Mo maximum ; `imageUrl`
+du produit pointe alors sur `/api/products/{id}/photo?v=…`.
 
 WebSocket STOMP sur `/ws` (jeton dans la trame CONNECT) : `/topic/orders`, `/topic/notifications.<PERMISSION>`.

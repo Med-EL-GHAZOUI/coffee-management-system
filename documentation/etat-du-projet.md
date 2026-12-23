@@ -1,7 +1,7 @@
 # État du projet
 
 ## Réalisé
-Authentification et rôles, produits/catégories/variantes/suppléments, tables, commandes, paiements partiels,
+Authentification et rôles, produits/catégories/variantes/suppléments, photos de produits, tables, commandes, paiements partiels,
 caisse, tickets, stocks et recettes, fournisseurs et achats, dépenses, tableau de bord, rapports PDF/Excel,
 notifications, synchronisation hors ligne, application Desktop, application Mobile.
 
@@ -10,7 +10,6 @@ notifications, synchronisation hors ligne, application Desktop, application Mobi
 - Documentation Swagger / OpenAPI, diagrammes UML.
 - Installateur Windows `.exe` (jpackage) et APK de production signé.
 - Notifications temps réel sur le Desktop (le Desktop actualise à la demande).
-- Envoi de photos de produits (seule une URL d'image est prise en charge).
 - Remise, suppléments et notes depuis le mobile.
 - QR code menu, commande client, multi-cafés, prévisions IA.
 
