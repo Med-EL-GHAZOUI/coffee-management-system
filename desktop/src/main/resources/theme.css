@@ -18,9 +18,23 @@
 .big { -fx-font-size: 26px; -fx-font-weight: bold; }
 .card { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 20; }
 .page { -fx-padding: 20; -fx-spacing: 14; }
-.sidebar { -fx-background-color: white; -fx-padding: 18 12 18 12; -fx-pref-width: 200; }
-.sidebar .toggle-button { -fx-background-color: transparent; -fx-alignment: center-left; -fx-background-radius: 20; -fx-padding: 9 16; }
+.sidebar { -fx-background-color: white; -fx-padding: 18 8 18 10; -fx-pref-width: 236; -fx-spacing: 6; }
+.sidebar .toggle-button, .sidebar .nav-group {
+    -fx-background-color: transparent; -fx-border-color: transparent; -fx-alignment: center-left;
+    -fx-background-radius: 12; -fx-padding: 9 14; -fx-graphic-text-gap: 12; -fx-text-fill: #222a25; -fx-cursor: hand;
+}
+.sidebar .toggle-button:hover, .sidebar .nav-group:hover { -fx-background-color: #eef1ec; }
 .sidebar .toggle-button:selected { -fx-background-color: -cafe-green; -fx-text-fill: white; }
+.nav-icon {
+    -fx-fill: transparent; -fx-stroke: #3f4a42; -fx-stroke-width: 1.7;
+    -fx-stroke-line-cap: round; -fx-stroke-line-join: round;
+}
+.sidebar .toggle-button:selected .nav-icon { -fx-stroke: white; }
+.nav-line { -fx-stroke: -cafe-line; -fx-stroke-width: 1.4; -fx-fill: transparent; }
+.sidebar .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8; -fx-padding: 0; }
+.sidebar .scroll-bar:vertical .thumb { -fx-background-color: -cafe-line; -fx-background-radius: 4; }
+.sidebar .scroll-bar:vertical .increment-button, .sidebar .scroll-bar:vertical .decrement-button { -fx-padding: 0; }
+.sidebar .scroll-bar:vertical .increment-arrow, .sidebar .scroll-bar:vertical .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
 .button, .toggle-button, .text-field, .password-field, .combo-box, .date-picker .text-field { -fx-background-radius: 20; }
 .button { -fx-border-color: -cafe-green; -fx-border-radius: 20; -fx-text-fill: -cafe-green; -fx-padding: 7 16; -fx-cursor: hand; }
 .button.primary { -fx-background-color: -cafe-green; -fx-text-fill: white; }
@@ -34,6 +48,30 @@
 .table-view { -fx-background-color: white; -fx-background-radius: 12; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
 .default-color0.chart-bar { -fx-bar-fill: -cafe-green; }
+
+/* Écran de connexion */
+.login-form { -fx-background-color: white; -fx-padding: 24 48; }
+.login-title { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: -cafe-dark; }
+.login-subtitle { -fx-font-size: 16px; -fx-text-fill: #6b746c; }
+.login-field-name { -fx-font-weight: bold; -fx-text-fill: #3f4a42; }
+.login-form .text-field, .login-form .password-field {
+    -fx-background-color: #eef1ec; -fx-background-radius: 12; -fx-border-color: transparent;
+    -fx-border-width: 2; -fx-border-radius: 12; -fx-padding: 12 18; -fx-font-size: 16px;
+}
+.login-form .text-field:focused, .login-form .password-field:focused { -fx-background-color: white; -fx-border-color: -cafe-green; }
+.button.login-submit { -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 15; -fx-font-size: 16px; -fx-font-weight: bold; }
+.button.login-submit:hover { -fx-background-color: #076b39; }
+.button.login-link { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: #6b746c; -fx-padding: 2 4; }
+.button.login-link:hover, .button.login-link:focused { -fx-text-fill: -cafe-green; -fx-underline: true; }
+.login-presentation { -fx-background-color: linear-gradient(to bottom right, -cafe-dark, -cafe-green); -fx-padding: 24 48; }
+.login-bubble { -fx-fill: rgba(255, 255, 255, 0.07); }
+.login-logo { -fx-border-color: #f0a030; -fx-border-width: 4; -fx-border-radius: 16; -fx-padding: 14 18; }
+.login-cup { -fx-fill: #f0a030; }
+.login-steam { -fx-fill: transparent; -fx-stroke: white; -fx-stroke-width: 2; -fx-stroke-line-cap: round; }
+.login-brand { -fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: white; }
+.login-slogan { -fx-font-size: 18px; -fx-text-fill: #dbe6dc; }
+.login-marker { -fx-background-color: #f0a030; -fx-background-radius: 5; -fx-pref-width: 10; -fx-pref-height: 22; }
+.login-feature { -fx-font-size: 15px; -fx-text-fill: white; }
 
 /* Boîtes de dialogue */
 .dialog-pane { -fx-background-color: white; }
