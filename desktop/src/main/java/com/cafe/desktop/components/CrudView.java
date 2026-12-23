@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public class CrudView extends VBox {
     public record Column(String title, Function<JsonNode, String> value) {
         public static Column of(String title, String field) {
-            return new Column(title, n -> n.path(field).isNull() ? "" : n.path(field).asText());
+            return new Column(title, n -> n.path(field).isNull() ? "" : Labels.of(n.path(field).asText()));
         }
     }
 
