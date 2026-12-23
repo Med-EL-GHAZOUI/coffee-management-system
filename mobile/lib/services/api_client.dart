@@ -1,0 +1,113 @@
+import 'package:dio/dio.dart';
+
+class ApiException implements Exception {
+  ApiException(this.message, [this.status]);
+  final String message;
+  final int? status;
+  @override
+  String toString() => message;
+}
+
+/// Le serveur n'a pas répondu : on peut basculer en mode hors ligne.
+class OfflineException extends ApiException {
+  OfflineException() : super('Serveur injoignable');
+}
+
+/// Stockage des jetons (implémenté par le stockage sécurisé, simulé dans les tests).
+abstract class TokenStore {
+  Future<String?> read();
+  Future<void> write(String? refreshToken);
+}
+
+class ApiClient {
+  ApiClient(this.tokens, {Dio? dio}) : _dio = dio ?? Dio() {
+    _dio.options
+      ..connectTimeout = const Duration(seconds: 4)
+      ..receiveTimeout = const Duration(seconds: 15)
+      ..sendTimeout = const Duration(seconds: 15);
+  }
+
+  final TokenStore tokens;
+  final Dio _dio;
+  String? accessToken;
+  Map<String, dynamic>? user;
+  Future<bool>? _refreshing;
+
+  String get baseUrl => _dio.options.baseUrl;
+  set baseUrl(String url) => _dio.options.baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+
+  bool can(String permission) => (user?['permissions'] as List?)?.contains(permission) ?? false;
+
+  Future<void> login(String username, String password) async {
+    await _store(await _send('POST', '/api/auth/login',
+        {'username': username, 'password': password}, null));
+  }
+
+  /// Reprend la session enregistrée ; false s'il faut se reconnecter.
+  Future<bool> restore() => _refresh();
+
+  Future<void> logout() async {
+    try {
+      await request('POST', '/api/auth/logout');
+    } on ApiException {
+      // La session locale est effacée même sans réseau.
+    }
+    accessToken = null;
+    user = null;
+    await tokens.write(null);
+  }
+
+  Future<dynamic> get(String path) => request('GET', path);
+  Future<dynamic> post(String path, [Object? body]) => request('POST', path, body);
+
+  Future<dynamic> request(String method, String path, [Object? body]) async {
+    try {
+      return await _send(method, path, body, accessToken);
+    } on ApiException catch (e) {
+      if (e.status != 401 || !await _refresh()) rethrow;
+      return _send(method, path, body, accessToken);
+    }
+  }
+
+  /// Un seul échange à la fois : le jeton de rafraîchissement est à usage unique.
+  Future<bool> _refresh() => _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+
+  Future<bool> _doRefresh() async {
+    final token = await tokens.read();
+    if (token == null) return false;
+    try {
+      await _store(await _send('POST', '/api/auth/refresh', {'refreshToken': token}, null));
+      return true;
+    } on OfflineException {
+      rethrow;
+    } on ApiException {
+      await tokens.write(null);
+      return false;
+    }
+  }
+
+  Future<void> _store(dynamic data) async {
+    accessToken = data['accessToken'] as String;
+    user = Map<String, dynamic>.from(data['user'] as Map);
+    await tokens.write(data['refreshToken'] as String);
+  }
+
+  Future<dynamic> _send(String method, String path, Object? body, String? token) async {
+    try {
+      final response = await _dio.request<dynamic>(path,
+          data: body,
+          options: Options(
+              method: method,
+              headers: token == null ? null : {'Authorization': 'Bearer $token'}));
+      return response.data;
+    } on DioException catch (e) {
+      final response = e.response;
+      if (response == null) throw OfflineException();
+      final data = response.data;
+      final detail = data is Map ? data['detail'] as String? : null;
+      throw ApiException(
+          response.statusCode == 403 ? 'Accès refusé' : detail ?? 'Erreur ${response.statusCode}',
+          response.statusCode);
+    }
+  }
+}
