@@ -34,6 +34,23 @@ services:
     ports:
       - "${API_PORT:-8080}:8080"
 
+  # Accès à distance (Tailscale Funnel) : démarré seulement avec COMPOSE_PROFILES=distance.
+  tailscale:
+    image: tailscale/tailscale:latest
+    profiles: ["distance"]
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: cafe
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/funnel.json
+    volumes:
+      - tsstate:/var/lib/tailscale
+      - ./tailscale:/config:ro
+
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -57,3 +74,4 @@ services:
 
 volumes:
   pgdata:
+  tsstate:

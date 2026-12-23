@@ -25,6 +25,24 @@ Prérequis : Java 17, Maven 3.9+, Docker Desktop, Flutter (mobile). Commandes Po
 
 Si `CAFE_ADMIN_PASSWORD` est vide, un mot de passe aléatoire est écrit une fois dans les journaux de l'API.
 
+## Accès à distance (Tailscale Funnel)
+
+Le PC serveur reçoit une adresse publique `https://cafe.<votre-réseau>.ts.net` ; les téléphones n'installent rien.
+
+1. Créer un compte sur <https://login.tailscale.com>.
+2. Dans la console : page **DNS**, activer *MagicDNS* et *HTTPS Certificates* ; page **Access controls**,
+   section *Funnel*, **Add Funnel to policy**.
+3. Page **Settings → Keys**, **Generate auth key**.
+4. Dans `infrastructure/.env` (jamais dans Git), ajouter `COMPOSE_PROFILES=distance` et `TS_AUTHKEY=<la clé>`.
+5. `docker compose -f infrastructure/docker-compose.yml up -d`
+6. Desktop → Paramètres → **Accès à distance** : copier l'adresse et la saisir sur le téléphone.
+   La première mise en ligne peut prendre 10 minutes.
+7. Page **Machines**, menu du PC « cafe », **Disable key expiry** pour éviter les reconnexions.
+
+L'API est alors accessible à tout Internet : utiliser des mots de passe longs, surtout pour `admin`
+(un compte est verrouillé 15 minutes après 5 échecs). Pour couper l'accès, vider `COMPOSE_PROFILES` puis
+`docker compose -p cafe rm -sf tailscale`.
+
 ## Tests
 
 - `mvn -f backend/pom.xml test` (PostgreSQL embarqué, Docker inutile)
