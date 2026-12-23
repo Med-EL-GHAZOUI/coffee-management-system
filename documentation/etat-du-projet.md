@@ -10,7 +10,7 @@ notifications, synchronisation hors ligne, application Desktop, application Mobi
 - Documentation Swagger / OpenAPI, diagrammes UML.
 - Installateur Windows `.exe` (jpackage) et APK de production signé.
 - Notifications temps réel sur le Desktop (le Desktop actualise à la demande).
-- Remise, suppléments et notes depuis le mobile.
+- Remise depuis le mobile.
 - QR code menu, commande client, multi-cafés, prévisions IA.
 
 ## Limites connues
