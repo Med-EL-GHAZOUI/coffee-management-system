@@ -1,0 +1,35 @@
+.root {
+    -cafe-green: #05552c;
+    -cafe-dark: #06231a;
+    -cafe-cream: #f3f2e3;
+    -cafe-line: #c9d6c8;
+    -cafe-red: #e5534b;
+    -fx-background-color: -cafe-cream;
+    -fx-base: #ffffff;
+    -fx-accent: -cafe-green;
+    -fx-focus-color: -cafe-green;
+    -fx-faint-focus-color: transparent;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+.title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -cafe-green; }
+.brand { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -cafe-green; -fx-padding: 0 0 16 4; }
+.muted { -fx-text-fill: #6b746c; -fx-font-size: 12px; }
+.big { -fx-font-size: 26px; -fx-font-weight: bold; }
+.card { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 20; }
+.page { -fx-padding: 20; -fx-spacing: 14; }
+.sidebar { -fx-background-color: white; -fx-padding: 18 12 18 12; -fx-pref-width: 200; }
+.sidebar .toggle-button { -fx-background-color: transparent; -fx-alignment: center-left; -fx-background-radius: 20; -fx-padding: 9 16; }
+.sidebar .toggle-button:selected { -fx-background-color: -cafe-green; -fx-text-fill: white; }
+.button, .toggle-button, .text-field, .password-field, .combo-box, .date-picker .text-field { -fx-background-radius: 20; }
+.button { -fx-border-color: -cafe-green; -fx-border-radius: 20; -fx-text-fill: -cafe-green; -fx-padding: 7 16; -fx-cursor: hand; }
+.button.primary { -fx-background-color: -cafe-green; -fx-text-fill: white; }
+.text-field, .password-field { -fx-padding: 8 14; }
+.tile { -fx-background-color: white; -fx-background-radius: 16; -fx-border-color: -cafe-green; -fx-border-radius: 16; -fx-padding: 12; -fx-cursor: hand; }
+.tile:hover { -fx-background-color: #eaf2ea; }
+.category .toggle-button { -fx-background-color: white; -fx-padding: 10 22; }
+.category .toggle-button:selected { -fx-background-color: -cafe-green; -fx-text-fill: white; }
+.receipt { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 16; -fx-spacing: 10; }
+.warning { -fx-background-color: -cafe-red; -fx-text-fill: white; -fx-background-radius: 12; -fx-padding: 4 10; }
+.table-view { -fx-background-color: white; -fx-background-radius: 12; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
