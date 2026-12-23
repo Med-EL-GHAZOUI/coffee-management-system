@@ -109,21 +109,12 @@ public class OrdersView extends ScrollPane {
     }
 
     private void pay(JsonNode order) {
-        Map<String, String> methods = new LinkedHashMap<>();
-        methods.put("Espèces", "CASH");
-        methods.put("Carte", "CARD");
-        methods.put("Mobile", "MOBILE");
-        methods.put("Autre", "OTHER");
-        ChoiceDialog<String> method = new ChoiceDialog<>("Espèces", methods.keySet());
-        method.setHeaderText("Mode de paiement");
-        method.showAndWait().ifPresent(choice -> {
-            TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
-            amount.setHeaderText("Montant (paiement partiel possible)");
-            amount.showAndWait().ifPresent(value -> run(() -> api.post(
-                    "/api/orders/" + order.get("id").asText() + "/payments",
-                    Map.of("amount", value.replace(',', '.').trim(), "method", methods.get(choice),
-                            "idempotencyKey", UUID.randomUUID().toString()))));
-        });
+        TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
+        amount.setHeaderText("Montant en espèces (paiement partiel possible)");
+        amount.showAndWait().ifPresent(value -> run(() -> api.post(
+                "/api/orders/" + order.get("id").asText() + "/payments",
+                Map.of("amount", value.replace(',', '.').trim(), "method", "CASH",
+                        "idempotencyKey", UUID.randomUUID().toString()))));
     }
 
     private static void print(String text) {

@@ -1,8 +1,5 @@
 package com.cafe.reports;
 
-import com.lowagie.text.*;
-import com.lowagie.text.pdf.PdfPTable;
-import com.lowagie.text.pdf.PdfWriter;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -87,24 +84,7 @@ public class ExportService {
     }
 
     public byte[] pdf(LocalDate from, LocalDate to) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4);
-        PdfWriter.getInstance(document, out);
-        document.open();
-        document.add(new Paragraph("Rapport du " + from + " au " + to,
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16)));
-        for (Section section : sections(from, to)) {
-            Paragraph title = new Paragraph(section.title(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12));
-            title.setSpacingBefore(14);
-            title.setSpacingAfter(6);
-            document.add(title);
-            PdfPTable table = new PdfPTable(section.headers().size());
-            table.setWidthPercentage(100);
-            section.headers().forEach(h -> table.addCell(new Phrase(h, FontFactory.getFont(FontFactory.HELVETICA_BOLD))));
-            section.rows().forEach(row -> row.forEach(v -> table.addCell(String.valueOf(v))));
-            document.add(table);
-        }
-        document.close();
-        return out.toByteArray();
+        return ReportPdf.render(reports.summary(from, to), reports.daily(from, to),
+                reports.topProducts(from, to, 100), reports.consumption(from, to));
     }
 }

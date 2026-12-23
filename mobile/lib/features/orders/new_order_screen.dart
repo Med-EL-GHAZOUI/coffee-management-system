@@ -26,7 +26,7 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
     final messenger = ScaffoldMessenger.of(context);
     await attempt(context, () async {
       final message = await submitOrder(ref.read(apiProvider), ref.read(storeProvider), _lines,
-          tableId: _tableId);
+          tableId: _tableId!);
       messenger.showSnackBar(SnackBar(content: Text(message)));
       navigator.pop();
     });
@@ -84,8 +84,8 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
           child: DropdownButton<String?>(
             isExpanded: true,
             value: _tableId,
+            hint: const Text('Choisir une table'),
             items: [
-              const DropdownMenuItem(value: null, child: Text('À emporter')),
               for (final t in tables)
                 DropdownMenuItem(value: t['id'] as String, child: Text('Table ${t['tableNumber']}')),
             ],
@@ -127,7 +127,7 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: FilledButton(
-                onPressed: _lines.isEmpty || _busy ? null : _submit,
+                onPressed: _lines.isEmpty || _tableId == null || _busy ? null : _submit,
                 child: Text('Envoyer (${_lines.fold(0, (sum, l) => sum + l.quantity)})')),
           ),
         ),

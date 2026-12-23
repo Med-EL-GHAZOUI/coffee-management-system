@@ -24,11 +24,11 @@ class OrderLine {
 /// Envoie la commande, ou la met en file si le serveur est injoignable.
 /// L'identifiant est fixé avant l'envoi : un renvoi ne crée pas de doublon.
 Future<String> submitOrder(ApiClient api, LocalStore store, List<OrderLine> lines,
-    {String? tableId}) async {
+    {required String tableId}) async {
   final id = const Uuid().v4();
   final order = {
     'id': id,
-    'orderType': tableId == null ? 'TAKE_AWAY' : 'DINE_IN',
+    'orderType': 'DINE_IN',
     'tableId': tableId,
     'items': [for (final line in lines) line.toJson()],
   };

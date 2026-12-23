@@ -34,3 +34,14 @@
 .table-view { -fx-background-color: white; -fx-background-radius: 12; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
 .default-color0.chart-bar { -fx-bar-fill: -cafe-green; }
+
+/* Boîtes de dialogue */
+.dialog-pane { -fx-background-color: white; }
+.dialog-pane > .content { -fx-padding: 24 24 12 24; }
+.dialog-pane > .button-bar > .container { -fx-padding: 8 24 20 24; }
+.dialog-title { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -cafe-dark; }
+.dialog-icon {
+    -fx-background-color: -cafe-green; -fx-background-radius: 22; -fx-text-fill: white;
+    -fx-font-size: 22px; -fx-font-weight: bold; -fx-alignment: center; -fx-pref-width: 44; -fx-pref-height: 44;
+}
+.dialog-icon.error { -fx-background-color: -cafe-red; }

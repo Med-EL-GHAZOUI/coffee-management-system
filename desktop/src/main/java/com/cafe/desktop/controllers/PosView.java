@@ -27,8 +27,6 @@ import java.util.concurrent.CompletableFuture;
 
 /** Point de vente. Les montants affichés sont indicatifs : le serveur recalcule tous les prix. */
 public class PosView extends BorderPane {
-    private static final String[] METHODS = {"CASH", "CARD", "MOBILE", "OTHER"};
-
     private final ApiClient api;
     private final LocalStore store;
     private final SyncEngine sync;
@@ -40,11 +38,8 @@ public class PosView extends BorderPane {
     private final VBox lines = new VBox(10);
     private final Label total = Ui.label("0.00 MAD", "big");
     private final Label status = Ui.label("", "muted");
-    private final ToggleButton dineIn = new ToggleButton("Sur place");
-    private final ToggleButton takeAway = new ToggleButton("À emporter");
     private final ComboBox<JsonNode> table = new ComboBox<>();
     private final TextField customer = new TextField();
-    private final ComboBox<String> method = new ComboBox<>();
 
     private final List<Line> cart = new ArrayList<>();
     private final Map<String, CompletableFuture<Image>> photos = new HashMap<>();
@@ -105,35 +100,19 @@ public class PosView extends BorderPane {
     }
 
     private VBox receipt() {
-        ToggleGroup type = new ToggleGroup();
-        dineIn.setToggleGroup(type);
-        takeAway.setToggleGroup(type);
-        takeAway.setSelected(true);
-        type.selectedToggleProperty().addListener((o, before, after) -> {
-            if (after == null) {
-                before.setSelected(true);
-            }
-            table.setDisable(!dineIn.isSelected());
-        });
-        HBox types = Ui.row(dineIn, takeAway);
-        types.getStyleClass().add("category");
         table.setPromptText("Table");
-        table.setDisable(true);
         table.setMaxWidth(Double.MAX_VALUE);
         table.setConverter(converter("tableNumber"));
         customer.setPromptText("Nom du client");
-        method.getItems().addAll("Espèces", "Carte", "Mobile", "Autre");
-        method.getSelectionModel().selectFirst();
-        method.setMaxWidth(Double.MAX_VALUE);
         ScrollPane items = new ScrollPane(lines);
         items.setFitToWidth(true);
         VBox.setVgrow(items, Priority.ALWAYS);
-        Button pay = Ui.primary("Encaisser", () -> submit(true));
+        Button pay = Ui.primary("Encaisser en espèces", () -> submit(true));
         Button send = Ui.button("Envoyer en préparation", () -> submit(false));
         pay.setMaxWidth(Double.MAX_VALUE);
         send.setMaxWidth(Double.MAX_VALUE);
-        VBox box = new VBox(types, customer, table, items,
-                Ui.row(new Label("Total"), Ui.spacer(), total), method, pay, send);
+        VBox box = new VBox(customer, table, items,
+                Ui.row(new Label("Total"), Ui.spacer(), total), pay, send);
         box.getStyleClass().add("receipt");
         box.setPrefWidth(340);
         return box;
@@ -353,15 +332,15 @@ public class PosView extends BorderPane {
         if (cart.isEmpty()) {
             return;
         }
-        if (dineIn.isSelected() && table.getValue() == null) {
+        if (table.getValue() == null) {
             Ui.info("Choisissez une table");
             return;
         }
         String id = UUID.randomUUID().toString();
         Map<String, Object> order = new LinkedHashMap<>();
         order.put("id", id);
-        order.put("orderType", dineIn.isSelected() ? "DINE_IN" : "TAKE_AWAY");
-        order.put("tableId", dineIn.isSelected() ? table.getValue().get("id").asText() : null);
+        order.put("orderType", "DINE_IN");
+        order.put("tableId", table.getValue().get("id").asText());
         order.put("customerName", customer.getText());
         List<Map<String, Object>> items = new ArrayList<>();
         BigDecimal estimate = BigDecimal.ZERO;
@@ -376,12 +355,11 @@ public class PosView extends BorderPane {
             estimate = estimate.add(line.unitPrice().multiply(BigDecimal.valueOf(line.quantity)));
         }
         order.put("items", items);
-        String chosen = METHODS[method.getSelectionModel().getSelectedIndex()];
         BigDecimal amount = estimate;
         setDisable(true);
         Ui.<Object>async(() -> {
             try {
-                return send(id, order, pay, chosen, amount);
+                return send(id, order, pay, amount);
             } catch (RuntimeException e) {
                 return e;
             }
@@ -402,7 +380,7 @@ public class PosView extends BorderPane {
         });
     }
 
-    private Outcome send(String id, Map<String, Object> order, boolean pay, String chosen, BigDecimal estimate) {
+    private Outcome send(String id, Map<String, Object> order, boolean pay, BigDecimal estimate) {
         String number;
         BigDecimal due;
         try {
@@ -412,14 +390,14 @@ public class PosView extends BorderPane {
         } catch (OfflineException e) {
             queue("CREATE_ORDER", id, order);
             if (pay) {
-                queue("PAY", id, payment(id, chosen, estimate));
+                queue("PAY", id, payment(id, estimate));
             }
             return new Outcome("Hors ligne : commande enregistrée, elle sera synchronisée.", true);
         }
         if (!pay) {
             return new Outcome("Commande #" + number + " envoyée", true);
         }
-        Map<String, Object> payment = payment(id, chosen, due);
+        Map<String, Object> payment = payment(id, due);
         try {
             api.post("/api/orders/" + id + "/payments", payment);
         } catch (OfflineException e) {
@@ -433,8 +411,8 @@ public class PosView extends BorderPane {
         return new Outcome("Commande #" + number + " payée : " + Ui.money(due), true);
     }
 
-    private static Map<String, Object> payment(String orderId, String method, BigDecimal amount) {
-        return Map.of("amount", amount, "method", method, "idempotencyKey", orderId + "-pay");
+    private static Map<String, Object> payment(String orderId, BigDecimal amount) {
+        return Map.of("amount", amount, "method", "CASH", "idempotencyKey", orderId + "-pay");
     }
 
     private void queue(String type, String orderId, Object payload) {

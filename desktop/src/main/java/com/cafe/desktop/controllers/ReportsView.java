@@ -51,6 +51,6 @@ public class ReportsView extends VBox {
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-        }, saved -> Ui.info("Enregistré : " + saved));
+        }, Ui::saved);
     }
 }
