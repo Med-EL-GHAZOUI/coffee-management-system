@@ -60,12 +60,16 @@ class ApiClient {
   Future<dynamic> get(String path) => request('GET', path);
   Future<dynamic> post(String path, [Object? body]) => request('POST', path, body);
 
-  Future<dynamic> request(String method, String path, [Object? body]) async {
+  /// Contenu binaire (photo d'un produit), avec le même renouvellement de session.
+  Future<List<int>> bytes(String path) async =>
+      await request('GET', path, null, ResponseType.bytes) as List<int>;
+
+  Future<dynamic> request(String method, String path, [Object? body, ResponseType? type]) async {
     try {
-      return await _send(method, path, body, accessToken);
+      return await _send(method, path, body, accessToken, type);
     } on ApiException catch (e) {
       if (e.status != 401 || !await _refresh()) rethrow;
-      return _send(method, path, body, accessToken);
+      return _send(method, path, body, accessToken, type);
     }
   }
 
@@ -92,12 +96,14 @@ class ApiClient {
     await tokens.write(data['refreshToken'] as String);
   }
 
-  Future<dynamic> _send(String method, String path, Object? body, String? token) async {
+  Future<dynamic> _send(String method, String path, Object? body, String? token,
+      [ResponseType? type]) async {
     try {
       final response = await _dio.request<dynamic>(path,
           data: body,
           options: Options(
               method: method,
+              responseType: type,
               headers: token == null ? null : {'Authorization': 'Bearer $token'}));
       return response.data;
     } on DioException catch (e) {
