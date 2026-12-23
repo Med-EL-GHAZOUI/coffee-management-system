@@ -5,6 +5,7 @@ import com.cafe.desktop.controllers.OrdersView;
 import com.cafe.desktop.controllers.PosView;
 import com.cafe.desktop.controllers.TablesView;
 import com.cafe.desktop.offline.LocalStore;
+import com.cafe.desktop.controllers.DashboardView;
 import com.cafe.desktop.services.ApiClient;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
@@ -21,6 +22,7 @@ public class MainView extends BorderPane {
     public MainView(ApiClient api) {
         LocalStore store = LocalStore.defaultStore();
         List<Page> pages = new ArrayList<>();
+        pages.add(new Page("Dashboard", "REPORT_VIEW", () -> new DashboardView(api)));
         pages.add(new Page("Point de vente", "ORDER_CREATE", () -> new PosView(api, store)));
         pages.add(new Page("Commandes", null, () -> new OrdersView(api)));
         pages.add(new Page("Tables", null, () -> new TablesView(api)));
