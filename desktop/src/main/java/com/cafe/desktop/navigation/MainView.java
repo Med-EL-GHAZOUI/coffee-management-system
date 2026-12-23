@@ -10,10 +10,12 @@ import com.cafe.desktop.controllers.Management;
 import com.cafe.desktop.controllers.ReportsView;
 import com.cafe.desktop.controllers.SettingsView;
 import com.cafe.desktop.services.ApiClient;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 
 import java.util.List;
+import java.util.Locale;
 
 public class MainView extends BorderPane {
     public MainView(ApiClient api) {
@@ -40,13 +42,18 @@ public class MainView extends BorderPane {
                         new Page("Rapports", "REPORT_VIEW", () -> new ReportsView(api)))),
                 Sidebar.Section.single(new Page("Paramètres", null, () -> new SettingsView(api, store))));
 
-        Label who = Ui.label(api.user().get("fullName").asText(), "muted");
+        String name = api.user().get("fullName").asText();
+        Label who = new Label(name);
+        who.setGraphic(Ui.label(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT), "rank"));
+        who.setGraphicTextGap(10);
+        Button logout = Ui.button("Se déconnecter", () -> {
+            api.logout();
+            getScene().setRoot(new LoginView(api));
+        });
+        logout.setMaxWidth(Double.MAX_VALUE);
         Sidebar menu = new Sidebar(sections, page -> page.permission() == null || api.can(page.permission()),
                 page -> setCenter(page.view().get()),
-                who, Ui.button("Se déconnecter", () -> {
-                    api.logout();
-                    getScene().setRoot(new LoginView(api));
-                }));
+                who, logout);
         setLeft(menu);
         menu.openFirst();
     }

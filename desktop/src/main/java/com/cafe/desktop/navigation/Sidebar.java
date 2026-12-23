@@ -4,6 +4,7 @@ import com.cafe.desktop.components.Ui;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.MoveTo;
@@ -80,7 +81,13 @@ public class Sidebar extends VBox {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        getChildren().addAll(Ui.label("Café Manager", "brand"), scroll);
+        ImageView logo = new ImageView(Ui.logo(64));
+        logo.setFitWidth(32);
+        logo.setFitHeight(32);
+        Label brand = Ui.label("Café Manager", "brand");
+        brand.setGraphic(logo);
+
+        getChildren().addAll(brand, scroll);
         getChildren().addAll(footer);
     }
 

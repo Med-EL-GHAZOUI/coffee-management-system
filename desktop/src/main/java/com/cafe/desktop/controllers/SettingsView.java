@@ -17,7 +17,8 @@ public class SettingsView extends ScrollPane {
     public SettingsView(ApiClient api, LocalStore store) {
         this.api = api;
         this.store = store;
-        VBox page = new VBox(Ui.label("Paramètres", "title"));
+        VBox page = new VBox(new VBox(2, Ui.label("Paramètres", "title"),
+                Ui.label("Caisse, sécurité du compte et synchronisation", "muted")));
         page.getStyleClass().add("page");
         if (api.can("CASH_MANAGE")) {
             page.getChildren().add(cash);
@@ -30,8 +31,9 @@ public class SettingsView extends ScrollPane {
     }
 
     private static VBox card(String title) {
-        VBox box = new VBox(8, Ui.label(title, "title"));
+        VBox box = new VBox(8, Ui.label(title, "section-title"));
         box.getStyleClass().add("card");
+        box.setMaxWidth(640);
         return box;
     }
 

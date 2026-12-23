@@ -28,8 +28,8 @@ public final class Management {
 
     public CrudView products() {
         CrudView view = new CrudView("Produits", List.of(Column.of("Nom", "name"),
-                Column.of("Catégorie", "categoryName"), Column.of("Prix", "salePrice"),
-                Column.of("Prix actuel", "currentPrice"), Column.of("Disponible", "available")),
+                Column.of("Catégorie", "categoryName"), Column.money("Prix", "salePrice"),
+                Column.money("Prix actuel", "currentPrice"), Column.of("Disponible", "available")),
                 () -> api.get("/api/products"));
         List<Field> fields = List.of(Field.of("name", "Nom", Kind.TEXT),
                 Field.choice("categoryId", "Catégorie", () -> CrudView.choices(api, "/api/categories", "name"),
@@ -165,7 +165,7 @@ public final class Management {
 
     public CrudView supplements() {
         return simple("Suppléments", "/api/supplements",
-                List.of(Column.of("Nom", "name"), Column.of("Prix", "price"), Column.of("Actif", "active")),
+                List.of(Column.of("Nom", "name"), Column.money("Prix", "price"), Column.of("Actif", "active")),
                 List.of(Field.of("name", "Nom", Kind.TEXT), Field.of("price", "Prix", Kind.NUMBER),
                         Field.of("active", "Actif", Kind.CHECK)), false);
     }
@@ -227,7 +227,7 @@ public final class Management {
 
     public CrudView purchases() {
         CrudView view = new CrudView("Achats", List.of(Column.of("Fournisseur", "supplier"),
-                Column.of("Total", "total"), Column.of("État", "status"), Column.of("Facture", "invoiceNumber"),
+                Column.money("Total", "total"), Column.of("État", "status"), Column.of("Facture", "invoiceNumber"),
                 Column.of("Payée", "invoicePaid")), () -> api.get("/api/purchases"));
         view.action("Commander", () -> view.form("Commande fournisseur", List.of(
                         Field.choice("supplierId", "Fournisseur",
@@ -250,7 +250,7 @@ public final class Management {
     public CrudView expenses() {
         CrudView view = new CrudView("Dépenses du mois", List.of(Column.of("Date", "date"),
                 Column.of("Catégorie", "category"), Column.of("Description", "description"),
-                Column.of("Montant", "amount"), Column.of("Par", "user")), () -> api.get("/api/expenses"));
+                Column.money("Montant", "amount"), Column.of("Par", "user")), () -> api.get("/api/expenses"));
         view.action("Ajouter", () -> view.form("Dépense", List.of(Field.of("category", "Catégorie", Kind.TEXT),
                         Field.of("description", "Description", Kind.TEXT),
                         Field.of("amount", "Montant", Kind.NUMBER),

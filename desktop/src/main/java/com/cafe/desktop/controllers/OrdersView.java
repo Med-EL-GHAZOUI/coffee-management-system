@@ -4,8 +4,10 @@ import com.cafe.desktop.components.Labels;
 import com.cafe.desktop.components.Ui;
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
@@ -16,14 +18,21 @@ public class OrdersView extends ScrollPane {
 
     private final ApiClient api;
     private final FlowPane grid = new FlowPane(12, 12);
+    private final Label count = Ui.label("Chargement…", "muted");
+    private final VBox empty = Ui.empty("Aucune commande en cours",
+            "Les commandes envoyées depuis le point de vente apparaîtront ici.");
 
     public OrdersView(ApiClient api) {
         this.api = api;
-        VBox page = new VBox(Ui.row(Ui.label("Commandes en cours", "title"), Ui.spacer(),
-                Ui.button("Actualiser", this::load)), grid);
+        empty.getStyleClass().add("card");
+        VBox.setVgrow(empty, Priority.ALWAYS);
+        VBox page = new VBox(Ui.header("Commandes en cours", count, Ui.button("Actualiser", this::load)),
+                grid, empty);
         page.getStyleClass().add("page");
         setContent(page);
         setFitToWidth(true);
+        setFitToHeight(true);
+        show(empty, false);
         load();
     }
 
@@ -35,7 +44,7 @@ public class OrdersView extends ScrollPane {
         grid.getChildren().clear();
         for (JsonNode o : orders) {
             VBox card = new VBox(8, Ui.row(Ui.label("#" + o.get("orderNumber").asText(), "title"), Ui.spacer(),
-                    new Label(Labels.of(o.get("status").asText()))));
+                    Ui.label(Labels.of(o.get("status").asText()), "pill")));
             card.getStyleClass().add("card");
             card.setPrefWidth(300);
             for (JsonNode item : o.get("items")) {
@@ -51,9 +60,14 @@ public class OrdersView extends ScrollPane {
             card.getChildren().add(actions(o, orders));
             grid.getChildren().add(card);
         }
-        if (orders.isEmpty()) {
-            grid.getChildren().add(Ui.label("Aucune commande en cours", "muted"));
-        }
+        count.setText(orders.size() + (orders.size() > 1 ? " commandes" : " commande"));
+        show(grid, !orders.isEmpty());
+        show(empty, orders.isEmpty());
+    }
+
+    private static void show(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
     }
 
     private FlowPane actions(JsonNode o, JsonNode all) {

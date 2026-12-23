@@ -5,10 +5,12 @@ import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Window;
 
 import java.awt.Desktop;
@@ -124,6 +126,11 @@ public final class Ui {
         return label;
     }
 
+    /** Logo de l'application, dans l'une des tailles de {@code /icons}. */
+    public static Image logo(int size) {
+        return new Image(Ui.class.getResource("/icons/logo-" + size + ".png").toExternalForm());
+    }
+
     public static Region spacer() {
         Region region = new Region();
         HBox.setHgrow(region, Priority.ALWAYS);
@@ -133,6 +140,24 @@ public final class Ui {
     public static HBox row(Node... nodes) {
         HBox box = new HBox(10, nodes);
         box.setAlignment(Pos.CENTER_LEFT);
+        return box;
+    }
+
+    /** Titre de page avec une ligne d'explication, suivi des actions à droite. */
+    public static HBox header(String title, Label subtitle, Node... actions) {
+        HBox header = row(new VBox(2, label(title, "title"), subtitle), spacer());
+        header.getChildren().addAll(actions);
+        return header;
+    }
+
+    /** Message affiché à la place d'une liste vide. */
+    public static VBox empty(String title, String hint) {
+        Label detail = label(hint, "muted");
+        detail.setWrapText(true);
+        detail.setTextAlignment(TextAlignment.CENTER);
+        VBox box = new VBox(6, label(title, "section-title"), detail);
+        box.setAlignment(Pos.CENTER);
+        box.getStyleClass().add("empty");
         return box;
     }
 

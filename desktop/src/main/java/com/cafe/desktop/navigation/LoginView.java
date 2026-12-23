@@ -6,12 +6,12 @@ import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Pos;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -20,7 +20,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.SVGPath;
 
 /** Écran de connexion : formulaire à gauche, présentation de l'application à droite. */
 public class LoginView extends HBox {
@@ -147,18 +146,10 @@ public class LoginView extends HBox {
     }
 
     private static Node logo() {
-        SVGPath cup = new SVGPath();
-        cup.setContent("M4 19h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z "
-                + "M17 20h2a4 4 0 0 1 0 8h-3v-2.500h3a1.5 1.500 0 0 0 0-3h-2z M3 32h16v2.500h-16z");
-        cup.getStyleClass().add("login-cup");
-        SVGPath steam = new SVGPath();
-        steam.setContent("M7 5c-3 4 3 5 0 10 M11 5c-3 4 3 5 0 10 M15 5c-3 4 3 5 0 10");
-        steam.getStyleClass().add("login-steam");
-        Group art = new Group(cup, steam);
-        art.setScaleX(1.4);
-        art.setScaleY(1.4);
-        // Le Group extérieur fait compter l'agrandissement dans la mise en page.
-        StackPane badge = new StackPane(new Group(art));
+        ImageView image = new ImageView(Ui.logo(256));
+        image.setFitWidth(96);
+        image.setFitHeight(96);
+        StackPane badge = new StackPane(image);
         badge.getStyleClass().add("login-logo");
         badge.setMaxSize(StackPane.USE_PREF_SIZE, StackPane.USE_PREF_SIZE);
         return badge;

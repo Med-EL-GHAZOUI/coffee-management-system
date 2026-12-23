@@ -17,6 +17,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
@@ -40,6 +41,8 @@ public class PosView extends BorderPane {
     private final Label status = Ui.label("", "muted");
     private final ComboBox<JsonNode> table = new ComboBox<>();
     private final TextField customer = new TextField();
+    private final Button pay = Ui.primary("Encaisser en espèces", () -> submit(true));
+    private final Button send = Ui.button("Envoyer en préparation", () -> submit(false));
 
     private final List<Line> cart = new ArrayList<>();
     private final Map<String, CompletableFuture<Image>> photos = new HashMap<>();
@@ -78,6 +81,7 @@ public class PosView extends BorderPane {
         search.textProperty().addListener((o, a, b) -> drawProducts());
         categoryBar.getStyleClass().add("category");
         grid.setPadding(new Insets(4));
+        grid.setAlignment(Pos.TOP_CENTER);
         ScrollPane scroll = new ScrollPane(grid);
         scroll.setFitToWidth(true);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -106,13 +110,14 @@ public class PosView extends BorderPane {
         customer.setPromptText("Nom du client");
         ScrollPane items = new ScrollPane(lines);
         items.setFitToWidth(true);
+        items.setFitToHeight(true);
         VBox.setVgrow(items, Priority.ALWAYS);
-        Button pay = Ui.primary("Encaisser en espèces", () -> submit(true));
-        Button send = Ui.button("Envoyer en préparation", () -> submit(false));
         pay.setMaxWidth(Double.MAX_VALUE);
         send.setMaxWidth(Double.MAX_VALUE);
-        VBox box = new VBox(customer, table, items,
-                Ui.row(new Label("Total"), Ui.spacer(), total), pay, send);
+        HBox sum = Ui.row(Ui.label("Total", "section-title"), Ui.spacer(), total);
+        sum.getStyleClass().add("total");
+        drawCart();
+        VBox box = new VBox(Ui.label("Commande", "section-title"), customer, table, items, sum, pay, send);
         box.getStyleClass().add("receipt");
         box.setPrefWidth(340);
         return box;
@@ -164,6 +169,7 @@ public class PosView extends BorderPane {
         supplements = menu.supplements();
         table.getItems().clear();
         menu.tables().forEach(table.getItems()::add);
+        table.setPromptText(table.getItems().isEmpty() ? "Aucune table configurée" : "Table");
         categoryBar.getChildren().clear();
         addCategory("Tout", null);
         for (JsonNode c : menu.categories()) {
@@ -197,12 +203,18 @@ public class PosView extends BorderPane {
             }
             Label name = new Label(p.get("name").asText());
             name.setWrapText(true);
-            VBox tile = new VBox(6, picture(p), name, Ui.label(Ui.money(p.get("currentPrice")), "muted"));
+            name.setTextAlignment(TextAlignment.CENTER);
+            name.setAlignment(Pos.CENTER);
+            name.setMinHeight(40);
+            VBox tile = new VBox(6, picture(p), name, Ui.label(Ui.money(p.get("currentPrice")), "price"));
             tile.getStyleClass().add("tile");
             tile.setPrefWidth(150);
             tile.setAlignment(Pos.CENTER);
             tile.setOnMouseClicked(e -> add(p));
             grid.getChildren().add(tile);
+        }
+        if (grid.getChildren().isEmpty() && !products.isEmpty()) {
+            grid.getChildren().add(Ui.empty("Aucun produit trouvé", "Essayez un autre nom ou une autre catégorie."));
         }
     }
 
@@ -317,11 +329,20 @@ public class PosView extends BorderPane {
                 line.quantity++;
                 drawCart();
             });
-            lines.getChildren().add(new VBox(4,
+            VBox entry = new VBox(6,
                     Ui.row(new Label(name), Ui.spacer(), new Label(Ui.money(amount))),
                     Ui.row(Ui.button("Options", () -> options(line)), Ui.spacer(), less,
-                            new Label(String.valueOf(line.quantity)), more)));
+                            new Label(String.valueOf(line.quantity)), more));
+            entry.getStyleClass().add("cart-line");
+            lines.getChildren().add(entry);
         }
+        if (cart.isEmpty()) {
+            VBox empty = Ui.empty("Panier vide", "Touchez un produit pour l'ajouter.");
+            VBox.setVgrow(empty, Priority.ALWAYS);
+            lines.getChildren().add(empty);
+        }
+        pay.setDisable(cart.isEmpty());
+        send.setDisable(cart.isEmpty());
         total.setText(Ui.money(sum));
     }
 
