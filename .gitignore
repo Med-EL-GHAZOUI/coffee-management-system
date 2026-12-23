@@ -1,0 +1,12 @@
+.idea/
+*.iml
+.vscode/
+target/
+out/
+build/
+*.class
+*.log
+.env
+*.db
+database/backups/*
+!database/backups/.gitkeep
