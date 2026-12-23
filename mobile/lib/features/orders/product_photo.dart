@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/providers.dart';
 
 /// L'URL change à chaque nouvel envoi : le résultat peut être gardé tel quel.
-/// Un échec n’est pas gardé ; Riverpod réessaie tant que la vignette est affichée.
+/// Un échec n’est pas gardé : nouvel essai au prochain affichage.
 final _photoProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, path) async {
   final data = Uint8List.fromList(await ref.watch(apiProvider).bytes(path));
   ref.keepAlive();
@@ -26,7 +26,7 @@ class ProductPhoto extends ConsumerWidget {
     final url = this.url ?? '';
     final ImageProvider image;
     if (url.startsWith('/api/')) {
-      final data = ref.watch(_photoProvider(url)).value;
+      final data = ref.watch(_photoProvider(url)).valueOrNull;
       if (data == null) return _placeholder;
       image = MemoryImage(data);
     } else if (url.startsWith('http://') || url.startsWith('https://')) {
