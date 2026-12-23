@@ -4,6 +4,8 @@
 Authentification et rôles, produits/catégories/variantes/suppléments, photos de produits, tables, commandes, paiements partiels,
 caisse, tickets, stocks et recettes, fournisseurs et achats, dépenses, tableau de bord, rapports PDF/Excel,
 notifications, synchronisation hors ligne, application Desktop, application Mobile.
+Le Mobile reprend le design, le menu et les écrans du Desktop (point de vente, tables, catalogue, stock et
+achats, gestion, rapports, paramètres).
 
 ## Pas encore fait
 - Présences et horaires des employés.

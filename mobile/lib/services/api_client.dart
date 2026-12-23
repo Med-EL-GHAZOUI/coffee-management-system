@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
@@ -34,7 +36,7 @@ class ApiClient {
   Future<bool>? _refreshing;
 
   String get baseUrl => _dio.options.baseUrl;
-  set baseUrl(String url) => _dio.options.baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+  set baseUrl(String url) => _dio.options.baseUrl = normalize(url);
 
   bool can(String permission) => (user?['permissions'] as List?)?.contains(permission) ?? false;
 
@@ -59,6 +61,31 @@ class ApiClient {
 
   Future<dynamic> get(String path) => request('GET', path);
   Future<dynamic> post(String path, [Object? body]) => request('POST', path, body);
+  Future<dynamic> put(String path, [Object? body]) => request('PUT', path, body);
+  Future<dynamic> delete(String path) => request('DELETE', path);
+
+  /// Réponse en texte brut (ticket de caisse).
+  Future<String> text(String path) async =>
+      await request('GET', path, null, ResponseType.plain) as String;
+
+  /// Interroge un serveur sans changer d'adresse ni de session.
+  Future<bool> reachable([String? url]) async {
+    try {
+      await _dio.get<dynamic>('${url == null ? baseUrl : normalize(url)}/api/health');
+      return true;
+    } on DioException {
+      return false;
+    }
+  }
+
+  /// Complète une adresse saisie sans « http » : https pour l'accès à distance, http sur le réseau local.
+  static String normalize(String url) {
+    var clean = url.trim().replaceAll(RegExp(r'/+$'), '');
+    if (clean.isNotEmpty && !clean.contains('://')) {
+      clean = '${clean.endsWith('.ts.net') ? 'https' : 'http'}://$clean';
+    }
+    return clean;
+  }
 
   /// Contenu binaire (photo d'un produit), avec le même renouvellement de session.
   Future<List<int>> bytes(String path) async =>
@@ -104,6 +131,7 @@ class ApiClient {
           options: Options(
               method: method,
               responseType: type,
+              contentType: body is Uint8List ? 'application/octet-stream' : null,
               headers: token == null ? null : {'Authorization': 'Bearer $token'}));
       return response.data;
     } on DioException catch (e) {
