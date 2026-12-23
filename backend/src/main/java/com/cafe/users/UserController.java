@@ -1,0 +1,93 @@
+package com.cafe.users;
+
+import com.cafe.audit.AuditService;
+import com.cafe.auth.RefreshTokenRepository;
+import com.cafe.common.ApiException;
+import com.cafe.security.CurrentUser;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/users")
+@PreAuthorize("hasAuthority('USER_MANAGE')")
+@RequiredArgsConstructor
+public class UserController {
+    private final UserRepository users;
+    private final RoleRepository roles;
+    private final RefreshTokenRepository refreshTokens;
+    private final PasswordEncoder passwords;
+    private final AuditService audit;
+    private final CurrentUser currentUser;
+
+    public record CreateUser(@NotBlank String fullName, @NotBlank String username,
+                             @NotBlank @Size(min = 8, max = 72) String password,
+                             @NotEmpty Set<String> roles) {
+    }
+
+    public record UpdateUser(@NotBlank String fullName, boolean active, @NotEmpty Set<String> roles,
+                             @Size(min = 8, max = 72) String newPassword) {
+    }
+
+    @GetMapping
+    List<UserDto> list() {
+        return users.findAll().stream().map(UserDto::from).toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    UserDto create(@Valid @RequestBody CreateUser request) {
+        if (users.findByUsernameIgnoreCase(request.username()).isPresent()) {
+            throw ApiException.conflict("Nom d'utilisateur déjà pris");
+        }
+        User user = new User();
+        user.setFullName(request.fullName());
+        user.setUsername(request.username().trim());
+        user.setPasswordHash(passwords.encode(request.password()));
+        user.setRoles(resolve(request.roles()));
+        users.save(user);
+        audit.log("USER_CREATE", user.getUsername());
+        return UserDto.from(user);
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUser request) {
+        User user = users.findById(id).orElseThrow(() -> ApiException.notFound("Utilisateur"));
+        if (id.equals(currentUser.id()) && (!request.active() || !request.roles().contains("ADMIN"))) {
+            throw ApiException.badRequest("Impossible de retirer vos propres droits administrateur");
+        }
+        user.setFullName(request.fullName());
+        user.setActive(request.active());
+        user.setRoles(resolve(request.roles()));
+        if (request.newPassword() != null) {
+            user.setPasswordHash(passwords.encode(request.newPassword()));
+        }
+        if (!request.active() || request.newPassword() != null) {
+            refreshTokens.revokeAll(id);
+        }
+        audit.log("USER_UPDATE", user.getUsername() + " " + user.roleNames());
+        return UserDto.from(user);
+    }
+
+    private Set<Role> resolve(Set<String> names) {
+        List<Role> found = roles.findByNameIn(names);
+        if (found.size() != names.size()) {
+            throw ApiException.badRequest("Rôle inconnu");
+        }
+        return new HashSet<>(found);
+    }
+}
