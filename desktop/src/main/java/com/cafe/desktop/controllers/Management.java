@@ -135,8 +135,8 @@ public final class Management {
                 }
             });
             TextInputDialog dialog = new TextInputDialog(String.join(", ", current));
-            dialog.setHeaderText("Recette de " + product.get("name").asText()
-                    + " (ingrédient:quantité, séparés par des virgules)");
+            Ui.style(dialog, "Recette de " + product.get("name").asText(),
+                    "Ingrédient:quantité, séparés par des virgules");
             dialog.getEditor().setPrefColumnCount(40);
             dialog.showAndWait().ifPresent(text -> {
                 Map<String, String> ids = new HashMap<>();

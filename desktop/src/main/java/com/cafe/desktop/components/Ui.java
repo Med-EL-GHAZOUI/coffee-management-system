@@ -6,11 +6,14 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.awt.Desktop;
@@ -74,38 +77,72 @@ public final class Ui {
         });
     }
 
-    /** Boîte de dialogue aux couleurs de l'application, centrée sur la fenêtre active. */
     private static Alert dialog(Alert.AlertType type, String title, Node content, ButtonType... buttons) {
         Alert alert = new Alert(type, "", buttons);
-        Window.getWindows().stream().filter(Window::isFocused).findFirst().ifPresent(alert::initOwner);
-        alert.setTitle("Café");
-        alert.setHeaderText(null);
-
-        boolean failed = type == Alert.AlertType.ERROR;
-        Label icon = label(failed ? "!" : type == Alert.AlertType.CONFIRMATION ? "?" : "✓", "dialog-icon");
-        if (failed) {
-            icon.getStyleClass().add("error");
-        }
-        icon.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        alert.setGraphic(null);
-
-        VBox text = new VBox(8, label(title, "dialog-title"), content);
-        HBox.setHgrow(text, Priority.ALWAYS);
         if (content instanceof Label message) {
             message.setWrapText(true);
         }
-        HBox body = new HBox(16, icon, text);
-        body.setPrefWidth(420);
+        alert.getDialogPane().setContent(content);
+        boolean failed = type == Alert.AlertType.ERROR;
+        Label mark = label(failed ? "!" : type == Alert.AlertType.CONFIRMATION ? "?" : "✓", "dialog-mark");
+        if (failed) {
+            mark.getStyleClass().add("error");
+        }
+        return style(alert, title, null, mark);
+    }
 
-        DialogPane pane = alert.getDialogPane();
-        pane.setContent(body);
+    /**
+     * Habille une boîte de dialogue : logo, titre, couleurs de l'application, centrée sur la fenêtre active.
+     * À appeler une fois les boutons ajoutés.
+     */
+    public static <D extends Dialog<?>> D style(D dialog, String title, String hint) {
+        return style(dialog, title, hint, null);
+    }
+
+    private static <D extends Dialog<?>> D style(D dialog, String title, String hint, Node mark) {
+        Window.getWindows().stream().filter(Window::isFocused).findFirst().ifPresent(dialog::initOwner);
+        dialog.setTitle("Café Manager");
+
+        ImageView logo = new ImageView(logo(128));
+        logo.setFitWidth(52);
+        logo.setFitHeight(52);
+        StackPane picture = new StackPane(logo);
+        picture.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        if (mark != null) {
+            StackPane.setAlignment(mark, Pos.BOTTOM_RIGHT);
+            mark.setTranslateX(6);
+            mark.setTranslateY(6);
+            picture.getChildren().add(mark);
+        }
+
+        Label heading = label(title, "dialog-title");
+        heading.setWrapText(true);
+        VBox text = new VBox(4, heading);
+        text.setAlignment(Pos.CENTER_LEFT);
+        if (hint != null) {
+            Label detail = label(hint, "muted");
+            detail.setWrapText(true);
+            text.getChildren().add(detail);
+        }
+        HBox.setHgrow(text, Priority.ALWAYS);
+        HBox header = new HBox(18, picture, text);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("dialog-header");
+
+        DialogPane pane = dialog.getDialogPane();
+        dialog.setGraphic(null);
+        pane.setHeader(header);
+        pane.setMinWidth(440);
         pane.getStylesheets().add(Ui.class.getResource("/theme.css").toExternalForm());
-        for (ButtonType button : buttons) {
+        if (pane.getScene().getWindow() instanceof Stage window) {
+            window.getIcons().setAll(logo(16), logo(32), logo(64));
+        }
+        for (ButtonType button : pane.getButtonTypes()) {
             if (!button.getButtonData().isCancelButton()) {
                 pane.lookupButton(button).getStyleClass().add("primary");
             }
         }
-        return alert;
+        return dialog;
     }
 
     public static Button button(String text, Runnable action) {

@@ -179,9 +179,9 @@ public class CrudView extends VBox {
             inputs.put(field, input);
         }
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setHeaderText(title);
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Ui.style(dialog, title, null);
         if (dialog.showAndWait().filter(ButtonType.OK::equals).isEmpty()) {
             return;
         }

@@ -46,7 +46,9 @@ public class SettingsView extends ScrollPane {
                             : "Caisse fermée"),
                     Ui.primary(open ? "Fermer la caisse" : "Ouvrir la caisse", () -> {
                         TextInputDialog dialog = new TextInputDialog();
-                        dialog.setHeaderText(open ? "Espèces comptées" : "Fond de caisse");
+                        Ui.style(dialog, open ? "Fermer la caisse" : "Ouvrir la caisse",
+                                open ? "Espèces comptées dans la caisse (MAD)" : "Fond de caisse au départ (MAD)");
+                        dialog.getEditor().setPromptText("0.00");
                         dialog.showAndWait().ifPresent(value -> Ui.async(() -> api.post(
                                 open ? "/api/cash/close" : "/api/cash/open",
                                 Map.of("amount", value.replace(',', '.').trim())), session -> {

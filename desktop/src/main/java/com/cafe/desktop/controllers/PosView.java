@@ -259,7 +259,7 @@ public class PosView extends BorderPane {
             Map<String, JsonNode> choices = new LinkedHashMap<>();
             product.get("variants").forEach(v -> choices.put(v.get("name").asText(), v));
             ChoiceDialog<String> dialog = new ChoiceDialog<>(choices.keySet().iterator().next(), choices.keySet());
-            dialog.setHeaderText("Taille de " + product.get("name").asText());
+            Ui.style(dialog, "Taille de " + product.get("name").asText(), null);
             Optional<String> choice = dialog.showAndWait();
             if (choice.isEmpty()) {
                 return;
@@ -283,7 +283,6 @@ public class PosView extends BorderPane {
 
     private void options(Line line) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setHeaderText("Options : " + line.product.get("name").asText());
         VBox content = new VBox(8);
         Map<CheckBox, JsonNode> boxes = new LinkedHashMap<>();
         for (JsonNode s : supplements) {
@@ -299,6 +298,7 @@ public class PosView extends BorderPane {
         content.getChildren().add(note);
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Ui.style(dialog, line.product.get("name").asText(), "Suppléments et note pour la préparation");
         if (dialog.showAndWait().filter(ButtonType.OK::equals).isPresent()) {
             line.extras.clear();
             boxes.forEach((box, s) -> {

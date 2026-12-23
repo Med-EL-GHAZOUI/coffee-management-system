@@ -92,6 +92,7 @@ public class OrdersView extends ScrollPane {
             dialog.getDialogPane().setContent(area);
             ButtonType print = new ButtonType("Imprimer", ButtonBar.ButtonData.OK_DONE);
             dialog.getDialogPane().getButtonTypes().addAll(print, ButtonType.CLOSE);
+            Ui.style(dialog, "Ticket", "Commande #" + o.get("orderNumber").asText());
             if (dialog.showAndWait().filter(print::equals).isPresent()) {
                 print(text);
             }
@@ -114,7 +115,7 @@ public class OrdersView extends ScrollPane {
         if (api.can("ORDER_CANCEL")) {
             actions.getChildren().add(Ui.button("Annuler", () -> {
                 TextInputDialog reason = new TextInputDialog();
-                reason.setHeaderText("Motif d'annulation");
+                Ui.style(reason, "Annuler la commande", "Indiquez le motif d'annulation");
                 reason.showAndWait().filter(r -> !r.isBlank())
                         .ifPresent(r -> run(() -> api.post(path + "/cancel", Map.of("reason", r))));
             }));
@@ -124,7 +125,7 @@ public class OrdersView extends ScrollPane {
 
     private void pay(JsonNode order) {
         TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
-        amount.setHeaderText("Montant en espèces (paiement partiel possible)");
+        Ui.style(amount, "Encaisser", "Montant en espèces en MAD, paiement partiel possible");
         amount.showAndWait().ifPresent(value -> run(() -> api.post(
                 "/api/orders/" + order.get("id").asText() + "/payments",
                 Map.of("amount", value.replace(',', '.').trim(), "method", "CASH",
@@ -153,7 +154,7 @@ public class OrdersView extends ScrollPane {
             return Optional.empty();
         }
         ChoiceDialog<String> dialog = new ChoiceDialog<>(choices.keySet().iterator().next(), choices.keySet());
-        dialog.setHeaderText(title);
+        Ui.style(dialog, title, null);
         return dialog.showAndWait().map(choices::get);
     }
 
