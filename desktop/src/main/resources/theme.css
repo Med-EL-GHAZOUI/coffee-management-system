@@ -33,3 +33,4 @@
 .warning { -fx-background-color: -cafe-red; -fx-text-fill: white; -fx-background-radius: 12; -fx-padding: 4 10; }
 .table-view { -fx-background-color: white; -fx-background-radius: 12; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.default-color0.chart-bar { -fx-bar-fill: -cafe-green; }

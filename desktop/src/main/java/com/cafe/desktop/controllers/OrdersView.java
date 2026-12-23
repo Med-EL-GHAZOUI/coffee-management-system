@@ -1,5 +1,6 @@
 package com.cafe.desktop.controllers;
 
+import com.cafe.desktop.components.Labels;
 import com.cafe.desktop.components.Ui;
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -34,7 +35,7 @@ public class OrdersView extends ScrollPane {
         grid.getChildren().clear();
         for (JsonNode o : orders) {
             VBox card = new VBox(8, Ui.row(Ui.label("#" + o.get("orderNumber").asText(), "title"), Ui.spacer(),
-                    new Label(o.get("status").asText())));
+                    new Label(Labels.of(o.get("status").asText()))));
             card.getStyleClass().add("card");
             card.setPrefWidth(300);
             for (JsonNode item : o.get("items")) {
@@ -62,7 +63,7 @@ public class OrdersView extends ScrollPane {
         int step = FLOW.indexOf(o.get("status").asText());
         if (step >= 0 && step < 3 && api.can("ORDER_PREPARE")) {
             String next = FLOW.get(step + 1);
-            actions.getChildren().add(Ui.primary("→ " + next,
+            actions.getChildren().add(Ui.primary("→ " + Labels.of(next),
                     () -> run(() -> api.post(path + "/status", Map.of("status", next)))));
         }
         if (!o.get("paymentStatus").asText().equals("PAID") && api.can("PAYMENT_PROCESS")) {
