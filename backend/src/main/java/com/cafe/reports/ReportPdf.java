@@ -294,7 +294,7 @@ final class ReportPdf {
         return FontFactory.getFont(FontFactory.HELVETICA, size, style, color);
     }
 
-    private static BigDecimal number(Object value) {
+    static BigDecimal number(Object value) {
         return value == null ? BigDecimal.ZERO : new BigDecimal(value.toString());
     }
 
