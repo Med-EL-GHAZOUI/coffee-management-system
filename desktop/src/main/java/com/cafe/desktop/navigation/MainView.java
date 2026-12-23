@@ -1,6 +1,10 @@
 package com.cafe.desktop.navigation;
 
 import com.cafe.desktop.components.Ui;
+import com.cafe.desktop.controllers.OrdersView;
+import com.cafe.desktop.controllers.PosView;
+import com.cafe.desktop.controllers.TablesView;
+import com.cafe.desktop.offline.LocalStore;
 import com.cafe.desktop.services.ApiClient;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
@@ -15,7 +19,11 @@ import java.util.List;
 
 public class MainView extends BorderPane {
     public MainView(ApiClient api) {
+        LocalStore store = LocalStore.defaultStore();
         List<Page> pages = new ArrayList<>();
+        pages.add(new Page("Point de vente", "ORDER_CREATE", () -> new PosView(api, store)));
+        pages.add(new Page("Commandes", null, () -> new OrdersView(api)));
+        pages.add(new Page("Tables", null, () -> new TablesView(api)));
         // pages
 
         VBox menu = new VBox(4, Ui.label("Café Manager", "brand"));
