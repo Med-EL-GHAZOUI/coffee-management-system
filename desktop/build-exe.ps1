@@ -2,6 +2,9 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
+# jpackage crée le .exe en lecture seule, ce qui bloque « mvn clean »
+if (Test-Path target\dist) { Remove-Item target\dist -Recurse -Force }
+
 mvn -q clean package dependency:copy-dependencies "-DincludeScope=runtime" "-DoutputDirectory=target/app"
 if ($LASTEXITCODE -ne 0) { throw 'La compilation Maven a échoué.' }
 Copy-Item target\cafe-desktop-0.1.0.jar target\app
