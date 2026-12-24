@@ -4,14 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/async_list.dart';
 import '../../core/theme.dart';
-import '../../core/ui.dart';
 import '../../providers/providers.dart';
-import '../../services/api_client.dart';
 
 /// Écran de connexion : présentation de l'application au-dessus du formulaire.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, required this.server, required this.onLogin});
-  final String server;
+  const LoginScreen({super.key, required this.onLogin});
   final Future<void> Function() onLogin;
 
   @override
@@ -19,16 +16,13 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  late final _server = TextEditingController(text: widget.server);
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
   bool _visible = false;
-  bool _showServer = false;
 
   @override
   void dispose() {
-    _server.dispose();
     _username.dispose();
     _password.dispose();
     super.dispose();
@@ -38,23 +32,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_busy || _username.text.trim().isEmpty || _password.text.isEmpty) return;
     setState(() => _busy = true);
     await attempt(context, () async {
-      final api = ref.read(apiProvider)..baseUrl = _server.text;
-      try {
-        await api.login(_username.text.trim(), _password.text);
-      } catch (_) {
-        // Une adresse erronée est la cause la plus courante : on la rend visible.
-        if (mounted) setState(() => _showServer = true);
-        rethrow;
-      }
+      await ref.read(apiProvider).login(_username.text.trim(), _password.text);
       await widget.onLogin();
     });
     if (mounted) setState(() => _busy = false);
-  }
-
-  Future<void> _test() async {
-    final address = ApiClient.normalize(_server.text);
-    final reachable = await ref.read(apiProvider).reachable(address);
-    if (mounted) toast(context, reachable ? 'Connecté à $address' : 'Injoignable : $address');
   }
 
   Widget _presentation() => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -113,22 +94,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onPressed: () => setState(() => _visible = !_visible))),
               onSubmitted: (_) => _submit()),
           FilledButton(onPressed: _busy ? null : _submit, child: const Text('Se connecter')),
-          TextButton.icon(
-              icon: Icon(_showServer ? Icons.expand_less : Icons.dns_outlined),
-              label: const Text('Serveur'),
-              style: TextButton.styleFrom(foregroundColor: cafeMuted),
-              onPressed: () => setState(() => _showServer = !_showServer)),
-          if (_showServer) ...[
-            TextField(
-                controller: _server,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                decoration: const InputDecoration(
-                    labelText: 'Adresse du serveur',
-                    helperText: 'Sur place : http://192.168.…:8080 · À distance : https://….ts.net',
-                    helperMaxLines: 2)),
-            TextButton(onPressed: _test, child: const Text('Tester la connexion')),
-          ],
         ]),
       );
 

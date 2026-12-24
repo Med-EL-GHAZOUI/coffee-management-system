@@ -115,16 +115,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _server() {
     final address = ref.watch(apiProvider).baseUrl;
-    final remote = Uri.tryParse(address)?.host.endsWith('.ts.net') ?? false;
     return SectionCard('Serveur et accès à distance', children: [
       Text(address),
-      Text(
-          remote
-              ? 'Accès à distance (Tailscale Funnel) : fonctionne depuis n\'importe quel réseau.'
-              : 'Adresse locale : hors du café, saisissez l\'adresse « https://….ts.net » affichée dans '
-                  'Paramètres → Accès à distance sur le PC serveur.',
-          style: const TextStyle(color: cafeMuted, fontSize: 12)),
-      const Text('L\'adresse se modifie sur l\'écran de connexion.',
+      const Text('Accès à distance (Tailscale Funnel) : fonctionne depuis n\'importe quel réseau.',
           style: TextStyle(color: cafeMuted, fontSize: 12)),
       Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         OutlinedButton(onPressed: _testing ? null : _test, child: const Text('Tester la connexion')),

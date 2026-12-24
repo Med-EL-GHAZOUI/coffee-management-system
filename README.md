@@ -20,8 +20,8 @@ Prérequis : Java 17, Maven 3.9+, Docker Desktop, Flutter (mobile). Commandes Po
    `DB_PASSWORD`, `JWT_SECRET` (32 caractères minimum) et `CAFE_ADMIN_PASSWORD`.
 2. Lancer PostgreSQL, l'API et la sauvegarde : `docker compose -f infrastructure/docker-compose.yml up -d --build`
 3. Desktop : `mvn -f desktop/pom.xml javafx:run` (compte `admin`).
-4. Mobile : `cd mobile; flutter run`. Adresse du serveur : `http://<IP-du-PC>:8080`
-   (`http://10.0.2.2:8080` depuis l'émulateur Android).
+4. Mobile : `cd mobile; flutter run`. L'adresse du serveur est fixée dans `mobile/lib/main.dart`
+   (`serverUrl`, accès Tailscale Funnel).
 
 Si `CAFE_ADMIN_PASSWORD` est vide, un mot de passe aléatoire est écrit une fois dans les journaux de l'API.
 

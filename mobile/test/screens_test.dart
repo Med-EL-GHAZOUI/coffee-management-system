@@ -222,9 +222,10 @@ void main() {
   testWidgets('écran de connexion', (tester) async {
     await _phone(tester);
     await tester.pumpWidget(
-        _app(LoginScreen(server: 'http://10.0.2.2:8080', onLogin: () async {}), _Api(const [])));
+        _app(LoginScreen(onLogin: () async {}), _Api(const [])));
     await _settle(tester);
     expect(find.text('Se connecter'), findsOneWidget);
+    expect(find.text('Serveur'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
