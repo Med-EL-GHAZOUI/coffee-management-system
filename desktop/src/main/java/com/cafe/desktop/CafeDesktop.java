@@ -13,7 +13,7 @@ public class CafeDesktop extends Application {
         ApiClient api = new ApiClient();
         Scene scene = new Scene(new LoginView(api), 1280, 800);
         scene.getStylesheets().add(CafeDesktop.class.getResource("/theme.css").toExternalForm());
-        stage.setTitle("Café Manager");
+        stage.setTitle("Dos Olivos");
         // Le système choisit la taille adaptée à la barre de titre ou à la barre des tâches.
         for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
             stage.getIcons().add(Ui.logo(size));

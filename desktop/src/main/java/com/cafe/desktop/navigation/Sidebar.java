@@ -82,9 +82,9 @@ public class Sidebar extends VBox {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         ImageView logo = new ImageView(Ui.logo(64));
-        logo.setFitWidth(32);
-        logo.setFitHeight(32);
-        Label brand = Ui.label("Café Manager", "brand");
+        logo.setFitWidth(44);
+        logo.setFitHeight(44);
+        Label brand = Ui.label("Dos Olivos", "brand");
         brand.setGraphic(logo);
 
         getChildren().addAll(brand, scroll);

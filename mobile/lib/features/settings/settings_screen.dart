@@ -57,7 +57,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
             backgroundColor: cafeTint,
-            foregroundColor: cafeGreen,
+            foregroundColor: cafePrimary,
             child: Text(name.isEmpty ? '?' : name[0].toUpperCase())),
         title: Text(name),
         subtitle: Text('Identifiant : ${user?['username'] ?? ''}\n${roles.join(', ')}'),
@@ -184,7 +184,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _about() => SectionCard('À propos', children: [
-        const Text('Café Manager $appVersion'),
+        const Text('Dos Olivos $appVersion'),
         FutureBuilder(
           future: ref.read(storeProvider).deviceId(),
           builder: (context, snapshot) => Text('Identifiant de cet appareil : ${snapshot.data ?? '…'}',

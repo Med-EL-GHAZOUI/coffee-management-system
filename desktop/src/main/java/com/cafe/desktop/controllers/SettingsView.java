@@ -144,7 +144,7 @@ public class SettingsView extends ScrollPane {
 
     private VBox about() {
         VBox box = card("À propos");
-        box.getChildren().addAll(new Label("Café Manager 0.1.0"),
+        box.getChildren().addAll(new Label("Dos Olivos 0.1.0"),
                 Ui.label("Identifiant de ce poste : " + store.deviceId(), "muted"),
                 Ui.label("Java " + System.getProperty("java.version"), "muted"));
         return box;

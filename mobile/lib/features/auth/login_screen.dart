@@ -63,19 +63,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [cafeDark, cafeGreen]),
+                colors: [cafeDark, cafePrimary]),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
         child: Column(spacing: 8, children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-                border: Border.all(color: cafeOrange, width: 3),
-                borderRadius: BorderRadius.circular(24)),
-            child: Image.asset('assets/logo.png', width: 80, height: 80),
-          ),
-          const Text('Café Manager',
+          Image.asset('assets/logo.png', width: 128, height: 128),
+          const Text('Dos Olivos',
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white)),
-          const Text('Votre caisse, simple et fiable.', style: TextStyle(color: Color(0xFFDBE6DC))),
+          const Text('Votre caisse, simple et fiable.', style: TextStyle(color: Color(0xFFF3E3CF))),
         ]),
       );
 

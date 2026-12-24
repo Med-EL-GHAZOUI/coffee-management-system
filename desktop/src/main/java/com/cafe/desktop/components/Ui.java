@@ -101,7 +101,7 @@ public final class Ui {
 
     private static <D extends Dialog<?>> D style(D dialog, String title, String hint, Node mark) {
         Window.getWindows().stream().filter(Window::isFocused).findFirst().ifPresent(dialog::initOwner);
-        dialog.setTitle("Café Manager");
+        dialog.setTitle("Dos Olivos");
 
         ImageView logo = new ImageView(logo(128));
         logo.setFitWidth(52);

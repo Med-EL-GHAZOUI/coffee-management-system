@@ -113,7 +113,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           selected: page.title == current,
           selectedColor: Colors.white,
-          selectedTileColor: cafeGreen,
+          selectedTileColor: cafePrimary,
           leading: Icon(page.icon),
           title: Text(page.title),
           onTap: () {
@@ -153,8 +153,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           child: Column(children: [
             ListTile(
               leading: Image.asset('assets/logo.png', width: 32, height: 32),
-              title: const Text('Café Manager',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cafeGreen)),
+              title: const Text('Dos Olivos',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cafePrimary)),
             ),
             Expanded(
               child: ListView(children: [
@@ -174,7 +174,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ListTile(
               leading: CircleAvatar(
                   backgroundColor: cafeTint,
-                  foregroundColor: cafeGreen,
+                  foregroundColor: cafePrimary,
                   child: Text(name.isEmpty ? '?' : name[0].toUpperCase())),
               title: Text(name),
               trailing: IconButton(

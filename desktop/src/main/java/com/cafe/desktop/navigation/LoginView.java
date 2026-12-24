@@ -116,7 +116,7 @@ public class LoginView extends HBox {
     private Region presentation() {
         VBox content = new VBox(16,
                 logo(),
-                Ui.label("Café Manager", "login-brand"),
+                Ui.label("Dos Olivos", "login-brand"),
                 Ui.label("Votre caisse, simple et fiable.", "login-slogan"),
                 gap(16),
                 feature("Encaissement rapide, même hors ligne"),
@@ -147,10 +147,9 @@ public class LoginView extends HBox {
 
     private static Node logo() {
         ImageView image = new ImageView(Ui.logo(256));
-        image.setFitWidth(96);
-        image.setFitHeight(96);
+        image.setFitWidth(140);
+        image.setFitHeight(140);
         StackPane badge = new StackPane(image);
-        badge.getStyleClass().add("login-logo");
         badge.setMaxSize(StackPane.USE_PREF_SIZE, StackPane.USE_PREF_SIZE);
         return badge;
     }

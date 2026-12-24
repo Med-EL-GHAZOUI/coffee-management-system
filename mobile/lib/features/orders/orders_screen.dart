@@ -124,7 +124,7 @@ class _OrderCard extends ConsumerWidget {
             Expanded(
                 child: Text('#${order['orderNumber']}',
                     style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.bold, color: cafeGreen))),
+                        fontSize: 22, fontWeight: FontWeight.bold, color: cafePrimary))),
             Pill(label(order['status'])),
           ]),
           for (final item in order['items']) ...[

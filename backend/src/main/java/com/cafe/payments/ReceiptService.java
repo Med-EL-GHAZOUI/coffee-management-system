@@ -24,7 +24,7 @@ public class ReceiptService {
     private final PaymentRepository payments;
     private final Clock clock;
 
-    @Value("${cafe.name:Mon Café}")
+    @Value("${cafe.name:Dos Olivos}")
     private String cafeName;
     @Value("${cafe.currency}")
     private String currency;

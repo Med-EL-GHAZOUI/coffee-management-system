@@ -81,7 +81,7 @@ class _CafeAppState extends ConsumerState<CafeApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Café Manager',
+        title: 'Dos Olivos',
         theme: cafeTheme,
         debugShowCheckedModeBanner: false,
         locale: const Locale('fr'),

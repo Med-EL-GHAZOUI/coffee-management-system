@@ -225,7 +225,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-          side: BorderSide(color: quantity > 0 ? cafeGreen : cafeLine, width: quantity > 0 ? 2 : 1),
+          side: BorderSide(color: quantity > 0 ? cafePrimary : cafeLine, width: quantity > 0 ? 2 : 1),
           borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () => _add(product),
@@ -235,11 +235,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             Badge.count(
                 count: quantity,
                 isLabelVisible: quantity > 0,
-                backgroundColor: cafeGreen,
+                backgroundColor: cafePrimary,
                 child: ProductPhoto(product['imageUrl'] as String?, size: 72)),
             Text(product['name'], maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
             Text(money(product['currentPrice']),
-                style: const TextStyle(color: cafeGreen, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: cafePrimary, fontWeight: FontWeight.bold)),
           ]),
         ),
       ),

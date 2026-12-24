@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 
 class Pill extends StatelessWidget {
-  const Pill(this.text, {super.key, this.background = cafeTint, this.foreground = cafeGreen});
+  const Pill(this.text, {super.key, this.background = cafeTint, this.foreground = cafePrimary});
   const Pill.alert(this.text, {super.key}) : background = cafeRedTint, foreground = cafeRed;
   final String text;
   final Color background;
@@ -68,7 +68,7 @@ class CafeDialog extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: cafeGreen)),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: cafePrimary)),
               if (hint != null)
                 Text(hint!, style: const TextStyle(fontSize: 12, color: cafeMuted)),
             ]),

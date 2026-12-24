@@ -36,7 +36,7 @@ class DashboardScreen extends StatelessWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
-                    backgroundColor: cafeTint, foregroundColor: cafeGreen, child: Text('${rank + 1}')),
+                    backgroundColor: cafeTint, foregroundColor: cafePrimary, child: Text('${rank + 1}')),
                 title: Text(p['name']),
                 subtitle: Text('${p['quantity']} vendu(s)'),
                 trailing: Text(money(p['amount'])),
@@ -50,7 +50,7 @@ class DashboardScreen extends StatelessWidget {
     if (before == 0) return Text('Hier : ${money(before)}');
     final percent = ((now - before) * 100 / before).round();
     return Text('${percent > 0 ? '+' : ''}$percent % par rapport à hier',
-        style: TextStyle(color: percent < 0 ? cafeRed : cafeGreen, fontWeight: FontWeight.bold));
+        style: TextStyle(color: percent < 0 ? cafeRed : cafePrimary, fontWeight: FontWeight.bold));
   }
 }
 
@@ -69,7 +69,7 @@ class StatCard extends StatelessWidget {
     final color = highlight ? Colors.white : (alert ? cafeRed : cafeText);
     final muted = highlight ? Colors.white70 : cafeMuted;
     return Card(
-      color: highlight ? cafeGreen : (alert ? cafeRedTint : Colors.white),
+      color: highlight ? cafePrimary : (alert ? cafeRedTint : Colors.white),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(children: [
@@ -87,7 +87,7 @@ class StatCard extends StatelessWidget {
             CircleAvatar(
                 radius: 22,
                 backgroundColor: alert ? Colors.white : cafeTint,
-                child: Icon(icon, color: alert ? cafeRed : cafeGreen)),
+                child: Icon(icon, color: alert ? cafeRed : cafePrimary)),
         ]),
       ),
     );
@@ -123,7 +123,7 @@ class _Sales extends StatelessWidget {
         Container(
           height: 130 * revenue / highest,
           decoration: const BoxDecoration(
-              color: cafeGreen, borderRadius: BorderRadius.vertical(top: Radius.circular(8))),
+              color: cafePrimary, borderRadius: BorderRadius.vertical(top: Radius.circular(8))),
         ),
         Text('${_days[day.weekday - 1]} ${day.day}',
             style: const TextStyle(fontSize: 11, color: cafeMuted)),

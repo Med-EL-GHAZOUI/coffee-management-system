@@ -23,7 +23,7 @@ class ProductPhoto extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = this.url ?? '';
-    final placeholder = SizedBox.square(dimension: size, child: const Icon(Icons.local_cafe, color: cafeGreen));
+    final placeholder = SizedBox.square(dimension: size, child: const Icon(Icons.local_cafe, color: cafePrimary));
     final ImageProvider image;
     if (url.startsWith('/api/')) {
       final data = ref.watch(_photoProvider(url)).valueOrNull;
