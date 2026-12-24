@@ -24,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   bool _visible = false;
+  bool _showServer = false;
 
   @override
   void dispose() {
@@ -38,7 +39,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _busy = true);
     await attempt(context, () async {
       final api = ref.read(apiProvider)..baseUrl = _server.text;
-      await api.login(_username.text.trim(), _password.text);
+      try {
+        await api.login(_username.text.trim(), _password.text);
+      } catch (_) {
+        // Une adresse erronée est la cause la plus courante : on la rend visible.
+        if (mounted) setState(() => _showServer = true);
+        rethrow;
+      }
       await widget.onLogin();
     });
     if (mounted) setState(() => _busy = false);
@@ -58,58 +65,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _banner() => Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 24, 24, 32),
+        // La carte du formulaire remonte sur le bas du bandeau.
+        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 24, 24, 56),
         decoration: const BoxDecoration(
             gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [cafeDark, cafePrimary]),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
-        child: Column(spacing: 8, children: [
-          Image.asset('assets/logo.png', width: 128, height: 128),
-          const Text('Dos Olivos',
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white)),
-          const Text('Votre caisse, simple et fiable.', style: TextStyle(color: Color(0xFFF3E3CF))),
+        child: Column(spacing: 16, children: [
+          Container(
+            decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [
+              BoxShadow(color: Color(0x73000000), blurRadius: 32, offset: Offset(0, 12))
+            ]),
+            child: Image.asset('assets/logo.png', width: 192, height: 192),
+          ),
+          const Text('Votre caisse, simple et fiable.',
+              style: TextStyle(fontSize: 17, color: Color(0xFFF3E3CF))),
+        ]),
+      );
+
+  Widget _form() => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(color: Color(0x1F3B1A0B), blurRadius: 28, offset: Offset(0, 10))
+            ]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
+          const Text('Connexion',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: cafeDark)),
+          const Text('Entrez vos identifiants pour ouvrir la caisse',
+              style: TextStyle(color: cafeMuted)),
+          TextField(
+              controller: _username,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(labelText: "Nom d'utilisateur")),
+          TextField(
+              controller: _password,
+              obscureText: !_visible,
+              decoration: InputDecoration(
+                  labelText: 'Mot de passe',
+                  suffixIcon: IconButton(
+                      tooltip: _visible ? 'Masquer' : 'Afficher',
+                      icon: Icon(_visible ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () => setState(() => _visible = !_visible))),
+              onSubmitted: (_) => _submit()),
+          FilledButton(onPressed: _busy ? null : _submit, child: const Text('Se connecter')),
+          TextButton.icon(
+              icon: Icon(_showServer ? Icons.expand_less : Icons.dns_outlined),
+              label: const Text('Serveur'),
+              style: TextButton.styleFrom(foregroundColor: cafeMuted),
+              onPressed: () => setState(() => _showServer = !_showServer)),
+          if (_showServer) ...[
+            TextField(
+                controller: _server,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: const InputDecoration(
+                    labelText: 'Adresse du serveur',
+                    helperText: 'Sur place : http://192.168.…:8080 · À distance : https://….ts.net',
+                    helperMaxLines: 2)),
+            TextButton(onPressed: _test, child: const Text('Tester la connexion')),
+          ],
         ]),
       );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: cafeCream,
         body: ListView(padding: EdgeInsets.zero, children: [
           _presentation(),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
-              const Text('Connexion',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: cafeDark)),
-              const Text('Entrez vos identifiants pour ouvrir la caisse',
-                  style: TextStyle(color: cafeMuted)),
-              TextField(
-                  controller: _username,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: "Nom d'utilisateur")),
-              TextField(
-                  controller: _password,
-                  obscureText: !_visible,
-                  decoration: InputDecoration(
-                      labelText: 'Mot de passe',
-                      suffixIcon: IconButton(
-                          tooltip: _visible ? 'Masquer' : 'Afficher',
-                          icon: Icon(_visible ? Icons.visibility_off : Icons.visibility),
-                          onPressed: () => setState(() => _visible = !_visible))),
-                  onSubmitted: (_) => _submit()),
-              FilledButton(onPressed: _busy ? null : _submit, child: const Text('Se connecter')),
-              TextField(
-                  controller: _server,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  decoration: const InputDecoration(
-                      labelText: 'Adresse du serveur',
-                      helperText: 'Sur place : http://192.168.…:8080 · À distance : https://….ts.net',
-                      helperMaxLines: 2)),
-              TextButton(onPressed: _test, child: const Text('Tester la connexion')),
-            ]),
+          // Translation seule : la hauteur réservée ne change pas, d'où la marge basse réduite.
+          Transform.translate(
+            offset: const Offset(0, -32),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: _form()),
           ),
         ]),
       );
