@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/async_list.dart';
@@ -49,7 +50,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (mounted) toast(context, reachable ? 'Connecté à $address' : 'Injoignable : $address');
   }
 
-  Widget _presentation() => Container(
+  Widget _presentation() => AnnotatedRegion<SystemUiOverlayStyle>(
+        // Icônes de la barre d'état en clair sur le fond foncé.
+        value: SystemUiOverlayStyle.light,
+        child: _banner(),
+      );
+
+  Widget _banner() => Container(
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 24, 24, 32),
         decoration: const BoxDecoration(
