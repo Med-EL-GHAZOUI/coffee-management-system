@@ -46,7 +46,6 @@ public class LoginView extends HBox {
         visiblePassword.setPromptText("Mot de passe");
         visiblePassword.textProperty().bindBidirectional(password.textProperty());
         visiblePassword.setVisible(false);
-        TextField server = new TextField(api.baseUrl());
 
         Button reveal = new Button("Afficher");
         reveal.getStyleClass().add("login-link");
@@ -66,7 +65,6 @@ public class LoginView extends HBox {
                 .or(username.textProperty().isEmpty())
                 .or(password.textProperty().isEmpty()));
         submit.setOnAction(e -> {
-            api.baseUrl(server.getText());
             loading.set(true);
             String name = username.getText();
             String secret = password.getText();
@@ -82,8 +80,6 @@ public class LoginView extends HBox {
                 if (failure == null) {
                     getScene().setRoot(new MainView(api));
                 } else {
-                    // Une adresse erronée est la cause la plus courante : on la rend visible.
-                    show(server.getParent(), true);
                     Ui.error(failure);
                 }
             });
@@ -94,11 +90,6 @@ public class LoginView extends HBox {
         quit.setOnAction(e -> Platform.exit());
 
         HBox passwordHeader = Ui.row(fieldName("Mot de passe"), Ui.spacer(), reveal);
-        VBox serverBox = new VBox(8, fieldName("Adresse du serveur"), server);
-        show(serverBox, false);
-        Button settings = new Button("Serveur");
-        settings.getStyleClass().add("login-link");
-        settings.setOnAction(e -> show(serverBox, !serverBox.isVisible()));
 
         VBox content = new VBox(8,
                 Ui.label("Connexion", "login-title"),
@@ -109,9 +100,8 @@ public class LoginView extends HBox {
                 passwordHeader, new StackPane(password, visiblePassword),
                 gap(20),
                 submit,
-                serverBox,
                 gap(8),
-                Ui.row(settings, Ui.spacer(), quit));
+                Ui.row(Ui.spacer(), quit));
         content.getStyleClass().add("login-card");
         content.setMaxSize(FORM_WIDTH, VBox.USE_PREF_SIZE);
 
@@ -173,12 +163,6 @@ public class LoginView extends HBox {
 
     private static Node feature(String text) {
         return Ui.label(text, "login-feature");
-    }
-
-    /** Masque un bloc sans lui réserver de place. */
-    private static void show(Node node, boolean visible) {
-        node.setVisible(visible);
-        node.setManaged(visible);
     }
 
     private static Region gap(double height) {

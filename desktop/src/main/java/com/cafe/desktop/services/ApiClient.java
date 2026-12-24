@@ -12,24 +12,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
-import java.util.prefs.Preferences;
 
 /** Client REST. Les jetons restent en mémoire : rien de sensible n'est écrit sur le disque. */
 public class ApiClient {
     public static final ObjectMapper JSON = new ObjectMapper();
+    /** Accès par Tailscale Funnel : la même adresse au café comme à distance. */
+    private static final String SERVER_URL = "https://cafe.tail15327e.ts.net";
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
-    private final Preferences preferences = Preferences.userRoot().node("cafe-manager");
     private volatile String accessToken;
     private volatile String refreshToken;
     private volatile JsonNode user;
 
     public String baseUrl() {
-        return preferences.get("server", "http://localhost:8080");
-    }
-
-    public void baseUrl(String url) {
-        preferences.put("server", url.trim().replaceAll("/+$", ""));
+        return SERVER_URL;
     }
 
     public JsonNode user() {

@@ -84,7 +84,6 @@ public class SettingsView extends ScrollPane {
         Button test = Ui.button("Tester la connexion", () -> testConnection(state));
         VBox box = card("Serveur");
         box.getChildren().addAll(new Label(api.baseUrl()),
-                Ui.label("L'adresse se modifie sur l'écran de connexion.", "muted"),
                 Ui.row(test, Ui.spacer(), state));
         return box;
     }
