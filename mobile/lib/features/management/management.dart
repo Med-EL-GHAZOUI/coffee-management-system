@@ -178,7 +178,8 @@ class Management {
 
   Future<void> _photo(BuildContext context, dynamic product) async {
     final source = await choose(context, 'Photo de ${product['name']}',
-        {'Galerie': ImageSource.gallery, 'Appareil photo': ImageSource.camera});
+        {'Galerie': ImageSource.gallery, 'Appareil photo': ImageSource.camera},
+        icon: (s) => s == ImageSource.camera ? Icons.photo_camera_outlined : Icons.photo_library_outlined);
     if (source == null || !context.mounted) return;
     await _send(context, () async {
       // Réduite à l'envoi : le serveur refuse au-delà de 5 Mo.

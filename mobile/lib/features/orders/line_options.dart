@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/ui.dart';
 import 'order_draft.dart';
 
 /// Choix des suppléments et de la note ; retourne null si la feuille est fermée.
@@ -39,7 +40,7 @@ class _LineOptionsState extends State<_LineOptions> {
         padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
-            Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+            SheetHeader(widget.title),
             for (final s in widget.supplements)
               CheckboxListTile(
                 title: Text(s['name']),

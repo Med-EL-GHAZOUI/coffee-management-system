@@ -89,7 +89,8 @@ class _OrderCard extends ConsumerWidget {
         final tables = await ref.read(apiProvider).get('/api/tables') as List;
         if (!context.mounted) return;
         final table = await choose<String>(context, 'Table de destination',
-            {for (final t in tables) 'Table ${t['tableNumber']}': '${t['id']}'});
+            {for (final t in tables) 'Table ${t['tableNumber']}': '${t['id']}'},
+            icon: (_) => Icons.table_restaurant_outlined);
         if (table != null && context.mounted) {
           await _post(context, ref, 'transfer', {'tableId': table});
         }
@@ -99,7 +100,7 @@ class _OrderCard extends ConsumerWidget {
     final other = await choose<String>(context, 'Commande à absorber', {
       for (final o in all)
         if (o['id'] != order['id']) '#${o['orderNumber']}': '${o['id']}'
-    });
+    }, icon: (_) => Icons.receipt_long_outlined);
     if (other != null && context.mounted) {
       await _post(context, ref, 'merge', {'sourceOrderId': other});
     }

@@ -70,7 +70,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? variantId;
     if (variants.isNotEmpty) {
       variantId = await choose<String>(context, 'Taille de ${product['name']}',
-          {for (final v in variants) '${v['name']}': '${v['id']}'});
+          {for (final v in variants) '${v['name']}': '${v['id']}'},
+          icon: (_) => Icons.local_cafe_outlined);
       if (variantId == null || !mounted) return;
     }
     setState(() {

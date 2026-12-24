@@ -64,31 +64,13 @@ class _CrudScreenState extends State<CrudScreen> {
       for (final action in widget.actions)
         if (action.visible?.call(row) ?? true) action
     ];
-    Widget tile(RowAction action) {
-      final color = action.danger ? cafeRed : cafePrimary;
-      return ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-              color: action.danger ? cafeRedTint : cafeTint, borderRadius: BorderRadius.circular(12)),
-          child: Icon(action.icon, size: 22, color: color),
-        ),
-        title: Text(action.label,
-            style: TextStyle(fontWeight: FontWeight.w600, color: action.danger ? cafeRed : cafeText)),
-        onTap: () => Navigator.pop(context, action),
-      );
-    }
+    Widget tile(RowAction action) => SheetTile(action.label, action.icon,
+        danger: action.danger, onTap: () => Navigator.pop(context, action));
 
     return SafeArea(
       child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 8), children: [
-        ListTile(
-          leading: widget.leading?.call(row),
-          title: Text(widget.title(row),
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: cafeDark)),
-          subtitle: Text(widget.subtitle(row), style: const TextStyle(color: cafeMuted)),
-        ),
-        const Divider(color: cafeLine),
+        SheetHeader(widget.title(row),
+            subtitle: widget.subtitle(row), leading: widget.leading?.call(row)),
         for (final action in actions)
           if (!action.danger) tile(action),
         if (actions.any((a) => a.danger) && actions.any((a) => !a.danger))

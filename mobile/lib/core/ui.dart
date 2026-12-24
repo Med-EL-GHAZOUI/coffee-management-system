@@ -136,19 +136,61 @@ class _PromptState extends State<_Prompt> {
       );
 }
 
+/// En-tête d'une feuille : ce sur quoi on agit, puis un trait.
+class SheetHeader extends StatelessWidget {
+  const SheetHeader(this.title, {super.key, this.subtitle, this.leading});
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        ListTile(
+          leading: leading,
+          title: Text(title,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: cafeDark)),
+          subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(color: cafeMuted)),
+        ),
+        const Divider(color: cafeLine),
+      ]);
+}
+
+/// Ligne d'une feuille : icône sur pastille, en rouge si l'action détruit.
+class SheetTile extends StatelessWidget {
+  const SheetTile(this.label, this.icon, {super.key, required this.onTap, this.danger = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+              color: danger ? cafeRedTint : cafeTint, borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, size: 22, color: danger ? cafeRed : cafePrimary),
+        ),
+        title: Text(label,
+            style: TextStyle(fontWeight: FontWeight.w600, color: danger ? cafeRed : cafeText)),
+        onTap: onTap,
+      );
+}
+
 /// Choix dans une liste ; null si la feuille est fermée.
-Future<T?> choose<T>(BuildContext context, String title, Map<String, T> choices) => showModalBottomSheet<T>(
+Future<T?> choose<T>(BuildContext context, String title, Map<String, T> choices,
+        {required IconData Function(T value) icon}) =>
+    showModalBottomSheet<T>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 8), children: [
+          SheetHeader(title),
           if (choices.isEmpty) const Empty('Aucun choix disponible', ''),
           for (final entry in choices.entries)
-            ListTile(title: Text(entry.key), onTap: () => Navigator.pop(context, entry.value)),
+            SheetTile(entry.key, icon(entry.value),
+                onTap: () => Navigator.pop(context, entry.value)),
         ]),
       ),
     );
