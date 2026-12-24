@@ -270,6 +270,7 @@ public final class Management {
         roles.put("Caissier", "CASHIER");
         roles.put("Serveur", "WAITER");
         roles.put("Responsable stock", "STOCK_KEEPER");
+        roles.put("Super administrateur", "SUPER_ADMIN");
         Field role = Field.choice("role", "Rôle", () -> roles,
                 n -> n == null ? "WAITER" : n.get("roles").get(0).asText());
         view.action("Ajouter", () -> view.form("Nouvel employé", List.of(

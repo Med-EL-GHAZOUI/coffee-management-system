@@ -21,7 +21,8 @@ import java.util.Map;
 
 public class SettingsView extends ScrollPane {
     private static final Map<String, String> ROLES = Map.of("ADMIN", "Administrateur", "MANAGER", "Gérant",
-            "CASHIER", "Caissier", "WAITER", "Serveur", "STOCK_KEEPER", "Responsable stock");
+            "CASHIER", "Caissier", "WAITER", "Serveur", "STOCK_KEEPER", "Responsable stock",
+            "SUPER_ADMIN", "Super administrateur");
 
     private final ApiClient api;
     private final LocalStore store;

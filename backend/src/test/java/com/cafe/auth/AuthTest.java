@@ -7,6 +7,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 class AuthTest extends IntegrationTest {
 
@@ -24,6 +25,23 @@ class AuthTest extends IntegrationTest {
         assertThat(fetch("/api/users", employee("WAITER")).status()).isEqualTo(403);
         assertThat(fetch("/api/users", admin()).status()).isEqualTo(200);
         assertThat(fetch("/api/users", null).status()).isEqualTo(401);
+    }
+
+    @Test
+    void onlySuperAdminManagesSuperAdmins() throws Exception {
+        String superAdmin = login("superadmin");
+        String id = null;
+        for (var user : fetch("/api/users", superAdmin).body()) {
+            if (user.get("username").asText().equals("superadmin")) {
+                id = user.get("id").asText();
+            }
+        }
+        Map<String, Object> disable = Map.of("fullName", "X", "active", false, "roles", new String[]{"WAITER"});
+        assertThat(send(put("/api/users/" + id), admin(), disable).status()).isEqualTo(403);
+        assertThat(send(post("/api/users"), admin(), Map.of("fullName", "X", "username", "x-" + System.nanoTime(),
+                "password", TEST_PASSWORD, "roles", new String[]{"SUPER_ADMIN"})).status()).isEqualTo(403);
+        assertThat(send(put("/api/users/" + id), superAdmin, disable).status()).isEqualTo(400);
+        assertThat(fetch("/api/audit", superAdmin).status()).isEqualTo(200);
     }
 
     @Test

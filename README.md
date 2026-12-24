@@ -25,6 +25,16 @@ Prérequis : Java 17, Maven 3.9+, Docker Desktop, Flutter (mobile). Commandes Po
 
 Si `CAFE_ADMIN_PASSWORD` est vide, un mot de passe aléatoire est écrit une fois dans les journaux de l'API.
 
+## Super administrateur (maintenance)
+
+Compte `superadmin`, réservé à la personne qui maintient l'application : tous les droits, dont le journal
+d'audit (`/api/audit`). Les autres comptes, `admin` compris, ne peuvent ni le modifier ni le désactiver.
+
+1. Dans `infrastructure/.env`, renseigner `CAFE_SUPERADMIN_PASSWORD` (12 caractères minimum).
+2. `docker compose -f infrastructure/docker-compose.yml up -d --build`
+
+Le compte est créé une seule fois ; changer ensuite la variable ne change pas son mot de passe.
+
 ## Accès à distance (Tailscale Funnel)
 
 Le PC serveur reçoit une adresse publique `https://cafe.<votre-réseau>.ts.net` ; les téléphones n'installent rien.

@@ -21,6 +21,7 @@ const roleLabels = {
   'CASHIER': 'Caissier',
   'WAITER': 'Serveur',
   'STOCK_KEEPER': 'Responsable stock',
+  'SUPER_ADMIN': 'Super administrateur',
 };
 
 String label(Object? value) => value == null ? '' : _french['$value'] ?? '$value';

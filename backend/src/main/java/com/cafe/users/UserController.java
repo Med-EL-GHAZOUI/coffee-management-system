@@ -25,6 +25,8 @@ import java.util.UUID;
 @PreAuthorize("hasAuthority('USER_MANAGE')")
 @RequiredArgsConstructor
 public class UserController {
+    private static final String SUPER_ADMIN = "SUPER_ADMIN";
+
     private final UserRepository users;
     private final RoleRepository roles;
     private final RefreshTokenRepository refreshTokens;
@@ -53,6 +55,7 @@ public class UserController {
         if (users.findByUsernameIgnoreCase(request.username()).isPresent()) {
             throw ApiException.conflict("Nom d'utilisateur déjà pris");
         }
+        protectSuperAdmin(request.roles());
         User user = new User();
         user.setFullName(request.fullName());
         user.setUsername(request.username().trim());
@@ -67,7 +70,10 @@ public class UserController {
     @Transactional
     UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUser request) {
         User user = users.findById(id).orElseThrow(() -> ApiException.notFound("Utilisateur"));
-        if (id.equals(currentUser.id()) && (!request.active() || !request.roles().contains("ADMIN"))) {
+        protectSuperAdmin(user.roleNames());
+        protectSuperAdmin(request.roles());
+        String ownRole = user.roleNames().contains(SUPER_ADMIN) ? SUPER_ADMIN : "ADMIN";
+        if (id.equals(currentUser.id()) && (!request.active() || !request.roles().contains(ownRole))) {
             throw ApiException.badRequest("Impossible de retirer vos propres droits administrateur");
         }
         user.setFullName(request.fullName());
@@ -81,6 +87,13 @@ public class UserController {
         }
         audit.log("USER_UPDATE", user.getUsername() + " " + user.roleNames());
         return UserDto.from(user);
+    }
+
+    /** Seul un super admin peut créer, modifier ou désactiver un compte super admin. */
+    private void protectSuperAdmin(Set<String> roleNames) {
+        if (roleNames.contains(SUPER_ADMIN) && !currentUser.get().roleNames().contains(SUPER_ADMIN)) {
+            throw ApiException.forbidden("Réservé au super administrateur");
+        }
     }
 
     private Set<Role> resolve(Set<String> names) {
