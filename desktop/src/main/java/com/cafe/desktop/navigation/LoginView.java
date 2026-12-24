@@ -82,6 +82,8 @@ public class LoginView extends HBox {
                 if (failure == null) {
                     getScene().setRoot(new MainView(api));
                 } else {
+                    // Une adresse erronée est la cause la plus courante : on la rend visible.
+                    show(server.getParent(), true);
                     Ui.error(failure);
                 }
             });
@@ -92,6 +94,12 @@ public class LoginView extends HBox {
         quit.setOnAction(e -> Platform.exit());
 
         HBox passwordHeader = Ui.row(fieldName("Mot de passe"), Ui.spacer(), reveal);
+        VBox serverBox = new VBox(8, fieldName("Adresse du serveur"), server);
+        show(serverBox, false);
+        Button settings = new Button("Serveur");
+        settings.getStyleClass().add("login-link");
+        settings.setOnAction(e -> show(serverBox, !serverBox.isVisible()));
+
         VBox content = new VBox(8,
                 Ui.label("Connexion", "login-title"),
                 Ui.label("Entrez vos identifiants pour ouvrir la caisse", "login-subtitle"),
@@ -101,10 +109,10 @@ public class LoginView extends HBox {
                 passwordHeader, new StackPane(password, visiblePassword),
                 gap(20),
                 submit,
+                serverBox,
                 gap(8),
-                fieldName("Adresse du serveur"), server,
-                gap(8),
-                quit);
+                Ui.row(settings, Ui.spacer(), quit));
+        content.getStyleClass().add("login-card");
         content.setMaxSize(FORM_WIDTH, VBox.USE_PREF_SIZE);
 
         StackPane panel = new StackPane(content);
@@ -114,15 +122,18 @@ public class LoginView extends HBox {
     }
 
     private Region presentation() {
-        VBox content = new VBox(16,
-                logo(),
-                Ui.label("Dos Olivos", "login-brand"),
-                Ui.label("Votre caisse, simple et fiable.", "login-slogan"),
-                gap(16),
+        VBox features = new VBox(10,
                 feature("Encaissement rapide, même hors ligne"),
                 feature("Suivi des tables et des commandes"),
                 feature("Stock et rapports de ventes"));
-        content.setAlignment(Pos.CENTER_LEFT);
+        features.setAlignment(Pos.CENTER);
+        VBox content = new VBox(16,
+                logo(),
+                gap(8),
+                Ui.label("Votre caisse, simple et fiable.", "login-slogan"),
+                gap(8),
+                features);
+        content.setAlignment(Pos.CENTER);
         content.setMaxSize(FORM_WIDTH, VBox.USE_PREF_SIZE);
 
         Circle top = new Circle(190);
@@ -146,10 +157,12 @@ public class LoginView extends HBox {
     }
 
     private static Node logo() {
-        ImageView image = new ImageView(Ui.logo(256));
-        image.setFitWidth(140);
-        image.setFitHeight(140);
+        ImageView image = new ImageView(Ui.logo(512));
+        image.setFitWidth(300);
+        image.setFitHeight(300);
+        image.setSmooth(true);
         StackPane badge = new StackPane(image);
+        badge.getStyleClass().add("login-logo");
         badge.setMaxSize(StackPane.USE_PREF_SIZE, StackPane.USE_PREF_SIZE);
         return badge;
     }
@@ -159,12 +172,13 @@ public class LoginView extends HBox {
     }
 
     private static Node feature(String text) {
-        Region marker = new Region();
-        marker.getStyleClass().add("login-marker");
-        marker.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        HBox line = Ui.row(marker, Ui.label(text, "login-feature"));
-        line.setSpacing(14);
-        return line;
+        return Ui.label(text, "login-feature");
+    }
+
+    /** Masque un bloc sans lui réserver de place. */
+    private static void show(Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 
     private static Region gap(double height) {
