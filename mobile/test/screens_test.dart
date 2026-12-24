@@ -219,6 +219,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('la feuille d’actions d’un produit sans photo', (tester) async {
+    await _phone(tester);
+    await tester.pumpWidget(_app(HomeShell(onLogout: () async {}), _Api(_all)));
+    await _settle(tester);
+    await _openMenu(tester, 'Produits');
+    await tester.tap(find.text(_long));
+    await _settle(tester);
+    for (final label in const ['Modifier', 'Photo', 'Recette', 'Supprimer']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('Retirer la photo'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('écran de connexion', (tester) async {
     await _phone(tester);
     await tester.pumpWidget(

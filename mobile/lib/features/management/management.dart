@@ -165,7 +165,9 @@ class Management {
                     (v) => _api.put('/api/products/${row['id']}', _withVariants(v, row)),
                     row: row)),
             RowAction('Photo', Icons.photo_outlined, _photo),
-            RowAction('Retirer la photo', Icons.hide_image_outlined, danger: true, (context, row) async {
+            RowAction('Retirer la photo', Icons.hide_image_outlined,
+                danger: true,
+                visible: (p) => (p['imageUrl'] as String? ?? '').isNotEmpty, (context, row) async {
               if (await confirm(context, 'Retirer la photo de ${row['name']} ?') && context.mounted) {
                 await _send(context, () => _api.delete('/api/products/${row['id']}/photo'));
               }

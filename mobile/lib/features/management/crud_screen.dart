@@ -6,11 +6,14 @@ import '../../core/ui.dart';
 
 /// Action proposée sur un élément de la liste.
 class RowAction {
-  const RowAction(this.label, this.icon, this.run, {this.danger = false});
+  const RowAction(this.label, this.icon, this.run, {this.danger = false, this.visible});
   final String label;
   final IconData icon;
   final Future<void> Function(BuildContext context, dynamic row) run;
   final bool danger;
+
+  /// Absent : l'action est proposée sur tous les éléments.
+  final bool Function(dynamic row)? visible;
 }
 
 /// Écran liste + recherche + actions, réutilisé par les modules de gestion.
@@ -45,10 +48,55 @@ class _CrudScreenState extends State<CrudScreen> {
       '${widget.title(row)} ${widget.subtitle(row)}'.toLowerCase().contains(_query);
 
   Future<void> _open(dynamic row) async {
-    final action = await choose(context, widget.title(row), {
-      for (final action in widget.actions) action.label: action,
-    });
+    final action = await showModalBottomSheet<RowAction>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _sheet(context, row),
+    );
     if (action != null && mounted) await action.run(context, row);
+  }
+
+  /// Rappel de l'élément, puis ses actions ; les destructrices à part, en rouge.
+  Widget _sheet(BuildContext context, dynamic row) {
+    final actions = [
+      for (final action in widget.actions)
+        if (action.visible?.call(row) ?? true) action
+    ];
+    Widget tile(RowAction action) {
+      final color = action.danger ? cafeRed : cafePrimary;
+      return ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+              color: action.danger ? cafeRedTint : cafeTint, borderRadius: BorderRadius.circular(12)),
+          child: Icon(action.icon, size: 22, color: color),
+        ),
+        title: Text(action.label,
+            style: TextStyle(fontWeight: FontWeight.w600, color: action.danger ? cafeRed : cafeText)),
+        onTap: () => Navigator.pop(context, action),
+      );
+    }
+
+    return SafeArea(
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 8), children: [
+        ListTile(
+          leading: widget.leading?.call(row),
+          title: Text(widget.title(row),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: cafeDark)),
+          subtitle: Text(widget.subtitle(row), style: const TextStyle(color: cafeMuted)),
+        ),
+        const Divider(color: cafeLine),
+        for (final action in actions)
+          if (!action.danger) tile(action),
+        if (actions.any((a) => a.danger) && actions.any((a) => !a.danger))
+          const Divider(color: cafeLine),
+        for (final action in actions)
+          if (action.danger) tile(action),
+      ]),
+    );
   }
 
   @override
