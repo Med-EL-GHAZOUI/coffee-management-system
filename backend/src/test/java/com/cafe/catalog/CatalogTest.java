@@ -25,4 +25,13 @@ class CatalogTest extends IntegrationTest {
         assertThat(send(delete("/api/categories/" + category), manager, null).status()).isEqualTo(409);
         assertThat(send(delete("/api/products/" + created.text("id")), manager, null).status()).isEqualTo(204);
     }
+
+    @Test
+    void menuIsSeeded() throws Exception {
+        String admin = admin();
+        var names = fetch("/api/products", admin).body().findValuesAsText("name");
+        assertThat(names).contains("Café noir", "Jus d'orange", "Omelette au fromage", "Petit déjeuner Dos Olivos");
+        assertThat(fetch("/api/supplements", admin).body().findValuesAsText("name"))
+                .contains("Extra 5 DH", "Extra 10 DH");
+    }
 }

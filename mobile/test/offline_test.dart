@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cafe_mobile/database/local_store.dart';
 import 'package:cafe_mobile/features/orders/order_draft.dart';
 import 'package:cafe_mobile/services/api_client.dart';
@@ -27,9 +29,17 @@ void main() {
 
   test('une commande hors ligne est mise en file puis retirée une fois appliquée', () async {
     final store = await open();
-    final message = await submitOrder(_Offline(), store, {'p1': 2});
+    final message = await submitOrder(_Offline(), store, [
+      OrderLine('p1', quantity: 2),
+      OrderLine('p1', supplementIds: ['s1'], note: 'sans sucre'),
+    ], tableId: 't1');
     expect(message, contains('Hors ligne'));
     expect(await store.pending(), hasLength(1));
+    final payload = jsonDecode((await store.pending()).first['payload'] as String);
+    expect(payload['items'], [
+      {'productId': 'p1', 'quantity': 2},
+      {'productId': 'p1', 'quantity': 1, 'supplementIds': ['s1'], 'note': 'sans sucre'},
+    ]);
 
     final engine = SyncEngine(store, (body) async {
       final operations = (body as Map)['operations'] as List;

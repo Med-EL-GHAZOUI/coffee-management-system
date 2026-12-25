@@ -102,6 +102,9 @@ public class OrderService {
         }
         order.setStatus(next);
         completeIfSettled(order);
+        if (next == OrderStatus.SERVED && order.getPaymentStatus() != PaymentStatus.PAID) {
+            publish(OrderEvent.Kind.TO_CASH, order);
+        }
         return changed(order);
     }
 
@@ -176,12 +179,28 @@ public class OrderService {
         order.setPaymentStatus(paid ? PaymentStatus.PAID : PaymentStatus.PARTIAL);
         order.setUpdatedAt(clock.instant());
         if (paid) {
-            freeIfUnused(order.getTableId());
+            // La table reste occupée jusqu'à la validation du serveur (TableController#clear).
             completeIfSettled(order);
             publish(OrderEvent.Kind.PAID, order);
+            if (order.getTableId() != null) {
+                publish(OrderEvent.Kind.TABLE_TO_CLEAR, order);
+            }
         } else {
             publish(OrderEvent.Kind.UPDATED, order);
         }
+    }
+
+    /** Appelé après l'annulation d'un paiement : la commande redevient à encaisser. */
+    public void unsettle(Order order) {
+        order.setPaymentStatus(order.getPaidAmount().signum() > 0 ? PaymentStatus.PARTIAL : PaymentStatus.UNPAID);
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            order.setStatus(OrderStatus.SERVED);
+        }
+        if (order.getTableId() != null) {
+            occupy(order.getTableId());
+        }
+        order.setUpdatedAt(clock.instant());
+        publish(OrderEvent.Kind.UPDATED, order);
     }
 
     public Order locked(UUID id) {
