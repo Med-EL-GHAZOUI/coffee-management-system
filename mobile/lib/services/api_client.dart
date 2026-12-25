@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
@@ -33,8 +36,14 @@ class ApiClient {
   Map<String, dynamic>? user;
   Future<bool>? _refreshing;
 
+  /// Appelé à chaque session renouvelée, pour mémoriser l'utilisateur.
+  Future<void> Function(Map<String, dynamic> user)? onUser;
+
+  /// Appelé quand le serveur refuse la session en cours d'utilisation.
+  void Function()? onSessionExpired;
+
   String get baseUrl => _dio.options.baseUrl;
-  set baseUrl(String url) => _dio.options.baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+  set baseUrl(String url) => _dio.options.baseUrl = normalize(url);
 
   bool can(String permission) => (user?['permissions'] as List?)?.contains(permission) ?? false;
 
@@ -45,6 +54,14 @@ class ApiClient {
 
   /// Reprend la session enregistrée ; false s'il faut se reconnecter.
   Future<bool> restore() => _refresh();
+
+  /// Reprend la session sans attendre le réseau : le jeton est renouvelé en arrière-plan.
+  Future<bool> resume(Map<String, dynamic> cachedUser) async {
+    if (await tokens.read() == null) return false;
+    user = cachedUser;
+    unawaited(_refresh().then<void>((_) {}, onError: (_) {}));
+    return true;
+  }
 
   Future<void> logout() async {
     try {
@@ -59,13 +76,44 @@ class ApiClient {
 
   Future<dynamic> get(String path) => request('GET', path);
   Future<dynamic> post(String path, [Object? body]) => request('POST', path, body);
+  Future<dynamic> put(String path, [Object? body]) => request('PUT', path, body);
+  Future<dynamic> delete(String path) => request('DELETE', path);
 
-  Future<dynamic> request(String method, String path, [Object? body]) async {
+  /// Réponse en texte brut (ticket de caisse).
+  Future<String> text(String path) async =>
+      await request('GET', path, null, ResponseType.plain) as String;
+
+  /// Interroge un serveur sans changer d'adresse ni de session.
+  Future<bool> reachable([String? url]) async {
     try {
-      return await _send(method, path, body, accessToken);
+      await _dio.get<dynamic>('${url == null ? baseUrl : normalize(url)}/api/health');
+      return true;
+    } on DioException {
+      return false;
+    }
+  }
+
+  /// Complète une adresse saisie sans « http » : https pour l'accès à distance, http sur le réseau local.
+  static String normalize(String url) {
+    var clean = url.trim().replaceAll(RegExp(r'/+$'), '');
+    if (clean.isNotEmpty && !clean.contains('://')) {
+      clean = '${clean.endsWith('.ts.net') ? 'https' : 'http'}://$clean';
+    }
+    return clean;
+  }
+
+  /// Contenu binaire (photo d'un produit), avec le même renouvellement de session.
+  Future<List<int>> bytes(String path) async =>
+      await request('GET', path, null, ResponseType.bytes) as List<int>;
+
+  Future<dynamic> request(String method, String path, [Object? body, ResponseType? type]) async {
+    // Session reprise : attendre le premier jeton (hors ligne, l'appelant lit son cache).
+    if (accessToken == null && user != null) await _refresh();
+    try {
+      return await _send(method, path, body, accessToken, type);
     } on ApiException catch (e) {
       if (e.status != 401 || !await _refresh()) rethrow;
-      return _send(method, path, body, accessToken);
+      return _send(method, path, body, accessToken, type);
     }
   }
 
@@ -80,8 +128,15 @@ class ApiClient {
       return true;
     } on OfflineException {
       rethrow;
-    } on ApiException {
+    } on ApiException catch (e) {
+      // Une panne du serveur ou du tunnel ne ferme pas la session.
+      if ((e.status ?? 0) >= 500) throw OfflineException();
       await tokens.write(null);
+      if (user != null) {
+        accessToken = null;
+        user = null;
+        onSessionExpired?.call();
+      }
       return false;
     }
   }
@@ -90,14 +145,18 @@ class ApiClient {
     accessToken = data['accessToken'] as String;
     user = Map<String, dynamic>.from(data['user'] as Map);
     await tokens.write(data['refreshToken'] as String);
+    await onUser?.call(user!);
   }
 
-  Future<dynamic> _send(String method, String path, Object? body, String? token) async {
+  Future<dynamic> _send(String method, String path, Object? body, String? token,
+      [ResponseType? type]) async {
     try {
       final response = await _dio.request<dynamic>(path,
           data: body,
           options: Options(
               method: method,
+              responseType: type,
+              contentType: body is Uint8List ? 'application/octet-stream' : null,
               headers: token == null ? null : {'Authorization': 'Bearer $token'}));
       return response.data;
     } on DioException catch (e) {

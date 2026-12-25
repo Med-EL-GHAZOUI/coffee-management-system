@@ -29,8 +29,15 @@ public class NotificationService {
 
     @EventListener
     public void onOrder(OrderEvent event) {
-        if (event.kind() == OrderEvent.Kind.CREATED) {
-            save("NEW_ORDER", "Nouvelle commande #" + event.orderNumber(), "ORDER_PREPARE");
+        switch (event.kind()) {
+            case CREATED -> save("NEW_ORDER", "Nouvelle commande #" + event.orderNumber(), "ORDER_PREPARE");
+            case TO_CASH -> save("ORDER_TO_CASH", "Commande #" + event.orderNumber() + " servie : à encaisser",
+                    "PAYMENT_PROCESS");
+            case TABLE_TO_CLEAR -> save("TABLE_TO_CLEAR",
+                    "Commande #" + event.orderNumber() + " payée : libérez la table quand elle est vide",
+                    "ORDER_CREATE");
+            default -> {
+            }
         }
     }
 

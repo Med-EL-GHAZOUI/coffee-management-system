@@ -25,4 +25,11 @@ public class Payment {
     private String status = "VALIDATED";
     private String idempotencyKey;
     private Instant paidAt;
+    private String cancelReason;
+    private UUID cancelledBy;
+    private Instant cancelledAt;
+
+    public boolean isCancelled() {
+        return "CANCELLED".equals(status);
+    }
 }

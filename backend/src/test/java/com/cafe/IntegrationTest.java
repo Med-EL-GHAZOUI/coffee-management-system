@@ -19,7 +19,8 @@ import java.util.Map;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 /** Base des tests : un vrai PostgreSQL embarqué partagé, sans Docker. */
-@SpringBootTest(properties = "cafe.admin-password=test-only-password")
+@SpringBootTest(properties = {"cafe.admin-password=test-only-password",
+        "cafe.super-admin-password=test-only-password"})
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
     protected static final String TEST_PASSWORD = "test-only-password";
