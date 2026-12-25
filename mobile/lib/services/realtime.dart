@@ -17,6 +17,11 @@ class Realtime {
 
   Future<void> connect() async {
     if (_closed) return;
+    if (token() == null) {
+      // Session encore en cours de reprise.
+      _retry = Timer(const Duration(seconds: 1), connect);
+      return;
+    }
     try {
       final channel = WebSocketChannel.connect(Uri.parse('${baseUrl.replaceFirst('http', 'ws')}/ws'));
       await channel.ready;

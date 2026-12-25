@@ -4,8 +4,10 @@ import com.cafe.desktop.components.Labels;
 import com.cafe.desktop.components.Ui;
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
@@ -16,14 +18,21 @@ public class OrdersView extends ScrollPane {
 
     private final ApiClient api;
     private final FlowPane grid = new FlowPane(12, 12);
+    private final Label count = Ui.label("Chargement…", "muted");
+    private final VBox empty = Ui.empty("Aucune commande en cours",
+            "Les commandes envoyées depuis le point de vente apparaîtront ici.");
 
     public OrdersView(ApiClient api) {
         this.api = api;
-        VBox page = new VBox(Ui.row(Ui.label("Commandes en cours", "title"), Ui.spacer(),
-                Ui.button("Actualiser", this::load)), grid);
+        empty.getStyleClass().add("card");
+        VBox.setVgrow(empty, Priority.ALWAYS);
+        VBox page = new VBox(Ui.header("Commandes en cours", count, Ui.button("Actualiser", this::load)),
+                grid, empty);
         page.getStyleClass().add("page");
         setContent(page);
         setFitToWidth(true);
+        setFitToHeight(true);
+        show(empty, false);
         load();
     }
 
@@ -35,7 +44,7 @@ public class OrdersView extends ScrollPane {
         grid.getChildren().clear();
         for (JsonNode o : orders) {
             VBox card = new VBox(8, Ui.row(Ui.label("#" + o.get("orderNumber").asText(), "title"), Ui.spacer(),
-                    new Label(Labels.of(o.get("status").asText()))));
+                    Ui.label(Labels.of(o.get("status").asText()), "pill")));
             card.getStyleClass().add("card");
             card.setPrefWidth(300);
             for (JsonNode item : o.get("items")) {
@@ -51,9 +60,14 @@ public class OrdersView extends ScrollPane {
             card.getChildren().add(actions(o, orders));
             grid.getChildren().add(card);
         }
-        if (orders.isEmpty()) {
-            grid.getChildren().add(Ui.label("Aucune commande en cours", "muted"));
-        }
+        count.setText(orders.size() + (orders.size() > 1 ? " commandes" : " commande"));
+        show(grid, !orders.isEmpty());
+        show(empty, orders.isEmpty());
+    }
+
+    private static void show(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
     }
 
     private FlowPane actions(JsonNode o, JsonNode all) {
@@ -69,19 +83,7 @@ public class OrdersView extends ScrollPane {
         if (!o.get("paymentStatus").asText().equals("PAID") && api.can("PAYMENT_PROCESS")) {
             actions.getChildren().add(Ui.button("Encaisser", () -> pay(o)));
         }
-        actions.getChildren().add(Ui.button("Ticket", () -> Ui.async(() -> api.text(path + "/receipt"), text -> {
-            TextArea area = new TextArea(text);
-            area.setFont(Font.font("Consolas", 13));
-            area.setEditable(false);
-            area.setPrefColumnCount(44);
-            Dialog<ButtonType> dialog = new Dialog<>();
-            dialog.getDialogPane().setContent(area);
-            ButtonType print = new ButtonType("Imprimer", ButtonBar.ButtonData.OK_DONE);
-            dialog.getDialogPane().getButtonTypes().addAll(print, ButtonType.CLOSE);
-            if (dialog.showAndWait().filter(print::equals).isPresent()) {
-                print(text);
-            }
-        })));
+        actions.getChildren().add(Ui.button("Ticket", () -> ticket(o)));
         actions.getChildren().add(Ui.button("Changer de table", () -> Ui.async(() -> api.get("/api/tables"),
                 tables -> choose("Table de destination", tables, t -> t.get("tableNumber").asText())
                         .ifPresent(t -> run(() -> api.post(path + "/transfer",
@@ -100,7 +102,7 @@ public class OrdersView extends ScrollPane {
         if (api.can("ORDER_CANCEL")) {
             actions.getChildren().add(Ui.button("Annuler", () -> {
                 TextInputDialog reason = new TextInputDialog();
-                reason.setHeaderText("Motif d'annulation");
+                Ui.style(reason, "Annuler la commande", "Indiquez le motif d'annulation");
                 reason.showAndWait().filter(r -> !r.isBlank())
                         .ifPresent(r -> run(() -> api.post(path + "/cancel", Map.of("reason", r))));
             }));
@@ -108,22 +110,33 @@ public class OrdersView extends ScrollPane {
         return actions;
     }
 
-    private void pay(JsonNode order) {
-        Map<String, String> methods = new LinkedHashMap<>();
-        methods.put("Espèces", "CASH");
-        methods.put("Carte", "CARD");
-        methods.put("Mobile", "MOBILE");
-        methods.put("Autre", "OTHER");
-        ChoiceDialog<String> method = new ChoiceDialog<>("Espèces", methods.keySet());
-        method.setHeaderText("Mode de paiement");
-        method.showAndWait().ifPresent(choice -> {
-            TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
-            amount.setHeaderText("Montant (paiement partiel possible)");
-            amount.showAndWait().ifPresent(value -> run(() -> api.post(
-                    "/api/orders/" + order.get("id").asText() + "/payments",
-                    Map.of("amount", value.replace(',', '.').trim(), "method", methods.get(choice),
-                            "idempotencyKey", UUID.randomUUID().toString()))));
+    private void ticket(JsonNode order) {
+        Ui.async(() -> api.text("/api/orders/" + order.get("id").asText() + "/receipt"), text -> {
+            TextArea area = new TextArea(text);
+            area.setFont(Font.font("Consolas", 13));
+            area.setEditable(false);
+            area.setPrefColumnCount(44);
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.getDialogPane().setContent(area);
+            ButtonType print = new ButtonType("Imprimer", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(print, ButtonType.CLOSE);
+            Ui.style(dialog, "Ticket", "Commande #" + order.get("orderNumber").asText());
+            if (dialog.showAndWait().filter(print::equals).isPresent()) {
+                print(text);
+            }
         });
+    }
+
+    private void pay(JsonNode order) {
+        TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
+        Ui.style(amount, "Encaisser", "Montant en espèces en MAD, paiement partiel possible");
+        amount.showAndWait().ifPresent(value -> Ui.async(() -> api.post(
+                "/api/orders/" + order.get("id").asText() + "/payments",
+                Map.of("amount", value.replace(',', '.').trim(), "method", "CASH",
+                        "idempotencyKey", UUID.randomUUID().toString())), paid -> {
+            load();
+            ticket(order);
+        }));
     }
 
     private static void print(String text) {
@@ -148,7 +161,7 @@ public class OrdersView extends ScrollPane {
             return Optional.empty();
         }
         ChoiceDialog<String> dialog = new ChoiceDialog<>(choices.keySet().iterator().next(), choices.keySet());
-        dialog.setHeaderText(title);
+        Ui.style(dialog, title, null);
         return dialog.showAndWait().map(choices::get);
     }
 
