@@ -43,8 +43,9 @@ public class TablesView extends ScrollPane {
         int reserved = 0;
         for (JsonNode t : tables) {
             String status = t.get("status").asText();
+            boolean awaitingClear = t.path("awaitingClear").asBoolean();
             String text = switch (status) {
-                case "OCCUPIED" -> "Occupée";
+                case "OCCUPIED" -> awaitingClear ? "Payée · à libérer" : "Occupée";
                 case "RESERVED" -> "Réservée";
                 default -> "Disponible";
             };
@@ -65,6 +66,10 @@ public class TablesView extends ScrollPane {
                         () -> Ui.async(() -> api.post("/api/tables/" + t.get("id").asText() + "/" + action, null),
                                 x -> load()));
                 card.getChildren().add(button);
+            } else if (awaitingClear && api.can("ORDER_CREATE")) {
+                card.getChildren().add(Ui.primary("Table vide",
+                        () -> Ui.async(() -> api.post("/api/tables/" + t.get("id").asText() + "/clear", null),
+                                x -> load())));
             }
             grid.getChildren().add(card);
         }

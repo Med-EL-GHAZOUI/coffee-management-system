@@ -48,6 +48,8 @@ class CafeApp extends ConsumerStatefulWidget {
 }
 
 class _CafeAppState extends ConsumerState<CafeApp> {
+  static const _userKey = 'session:user';
+  final _navigator = GlobalKey<NavigatorState>();
   bool? _signedIn;
 
   @override
@@ -56,14 +58,29 @@ class _CafeAppState extends ConsumerState<CafeApp> {
     _restore();
   }
 
+  /// Avec une session enregistrée, l'application s'ouvre sans attendre le serveur.
   Future<void> _restore() async {
+    final api = ref.read(apiProvider);
+    final store = ref.read(storeProvider);
+    api.onUser = (user) => store.cache(_userKey, user);
+    api.onSessionExpired = _onExpired;
     var restored = false;
     try {
-      restored = await ref.read(apiProvider).restore();
+      final cached = await store.cached(_userKey);
+      restored = cached == null
+          ? await api.restore()
+          : await api.resume(Map<String, dynamic>.from(cached as Map));
     } on ApiException {
       // Serveur injoignable au démarrage : la connexion sera redemandée.
     }
     if (mounted) setState(() => _signedIn = restored);
+  }
+
+  Future<void> _onExpired() async {
+    await ref.read(storeProvider).clearCache();
+    if (!mounted) return;
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    setState(() => _signedIn = false);
   }
 
   Future<void> _onLogin() async => setState(() => _signedIn = true);
@@ -77,15 +94,32 @@ class _CafeAppState extends ConsumerState<CafeApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Dos Olivos',
+        navigatorKey: _navigator,
         theme: cafeTheme,
         debugShowCheckedModeBanner: false,
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: switch (_signedIn) {
-          null => const Scaffold(body: Center(child: CircularProgressIndicator())),
+          null => const _Splash(),
           false => LoginScreen(onLogin: _onLogin),
           true => HomeShell(onLogout: _onLogout),
         },
+      );
+}
+
+/// Prolonge l'écran de démarrage Android : même fond, même logo au même endroit.
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Stack(alignment: Alignment.center, children: [
+          Image.asset('assets/logo.png', width: 192, height: 192),
+          const Align(
+            alignment: Alignment(0, 0.6),
+            child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+          ),
+        ]),
       );
 }

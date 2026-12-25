@@ -9,6 +9,7 @@ import com.cafe.desktop.controllers.DashboardView;
 import com.cafe.desktop.controllers.Management;
 import com.cafe.desktop.controllers.ReportsView;
 import com.cafe.desktop.controllers.SettingsView;
+import com.cafe.desktop.controllers.SystemViews;
 import com.cafe.desktop.services.ApiClient;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -21,6 +22,8 @@ public class MainView extends BorderPane {
     public MainView(ApiClient api) {
         LocalStore store = LocalStore.defaultStore();
         Management management = new Management(api);
+        SystemViews system = new SystemViews(api);
+        String superAdmin = "SYSTEM_MANAGE";
         List<Sidebar.Section> sections = List.of(
                 Sidebar.Section.single(new Page("Dashboard", "REPORT_VIEW", () -> new DashboardView(api))),
                 new Sidebar.Section("Vente", "Vente", List.of(
@@ -40,6 +43,18 @@ public class MainView extends BorderPane {
                         new Page("Dépenses", "EXPENSE_MANAGE", management::expenses),
                         new Page("Employés", "USER_MANAGE", management::employees),
                         new Page("Rapports", "REPORT_VIEW", () -> new ReportsView(api)))),
+                new Sidebar.Section("Maintenance", "Maintenance", List.of(
+                        new Page("Journal d'audit", superAdmin, system::audit),
+                        new Page("Système", superAdmin, system::status),
+                        new Page("Sécurité", superAdmin, system::accounts))),
+                new Sidebar.Section("Application", "Application", List.of(
+                        new Page("Rôles", superAdmin, system::roles),
+                        new Page("Café et modules", superAdmin, system::cafe))),
+                new Sidebar.Section("Corrections", "Corrections", List.of(
+                        new Page("Paiements", superAdmin, system::payments),
+                        new Page("Caisses", superAdmin, system::cashSessions),
+                        new Page("Supprimés", superAdmin, system::deletedUsers),
+                        new Page("Données", superAdmin, system::data))),
                 Sidebar.Section.single(new Page("Paramètres", null, () -> new SettingsView(api, store))));
 
         String name = api.user().get("fullName").asText();
@@ -55,6 +70,8 @@ public class MainView extends BorderPane {
                 page -> setCenter(page.view().get()),
                 who, logout);
         setLeft(menu);
+        Ui.async(() -> api.get("/api/settings"),
+                cafe -> menu.brand(cafe.path("name").asText("Dos Olivos"), SystemViews.image(cafe.path("logo"))));
         menu.openFirst();
     }
 }

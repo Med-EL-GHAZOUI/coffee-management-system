@@ -23,3 +23,4 @@ cafe:
     refresh-token-days: 14
   admin-password: ${CAFE_ADMIN_PASSWORD:}
   super-admin-password: ${CAFE_SUPERADMIN_PASSWORD:}
+  backup-dir: ${BACKUP_DIR:backups}

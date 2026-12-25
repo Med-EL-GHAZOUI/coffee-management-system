@@ -4,6 +4,7 @@ import com.cafe.desktop.components.Ui;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.shape.LineTo;
@@ -52,9 +53,23 @@ public class Sidebar extends VBox {
             Map.entry("Employés", "M9 5a3.5 3.5 0 1 0 0.1 0 M3 20c0-8 12-8 12 0 M16 6a3 3 0 0 1 0 6 "
                     + "M18 14c2 1 3 3 3 6"),
             Map.entry("Rapports", "M4 20h16 M7 20v-7 M12 20V5 M17 20v-10"),
+            Map.entry("Maintenance", "M14 6a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"),
+            Map.entry("Application", "M4 7h10 M18 7h2 M16 5v4 M4 17h2 M10 17h10 M8 15v4"),
+            Map.entry("Corrections", "M4 20l4-1L19 8l-3-3L5 16z M14 7l3 3"),
+            Map.entry("Journal d'audit", "M6 3h9l4 4v14H6z M9 11h7 M9 15h7"),
+            Map.entry("Système", "M4 4h16v7H4z M4 13h16v7H4z M8 7.5h1 M8 16.5h1"),
+            Map.entry("Sécurité", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"),
+            Map.entry("Rôles", "M9 5a3.5 3.5 0 1 0 0.1 0 M3 20c0-8 12-8 12 0 M16 11l2 2 4-4"),
+            Map.entry("Café et modules", "M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 11h1a3 3 0 0 1 0 6h-1.5"),
+            Map.entry("Paiements", "M3 6h18v13H3z M3 10h18 M7 15h4"),
+            Map.entry("Caisses", "M4 11h16v9H4z M7 11V4h10v7 M10 15h4"),
+            Map.entry("Supprimés", "M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13"),
+            Map.entry("Données", "M12 3c4 0 8 1 8 3s-4 3-8 3-8-1-8-3 4-3 8-3z M4 6v12c0 2 4 3 8 3s8-1 8-3V6 M4 12c0 2 4 3 8 3s8-1 8-3"),
             Map.entry("Paramètres", "M12 8.5a3.5 3.5 0 1 0 0.1 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3 "
                     + "M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2"));
 
+    private final Label brand = Ui.label("Dos Olivos", "brand");
+    private final ImageView logo = new ImageView(Ui.logo(64));
     private final ToggleGroup group = new ToggleGroup();
     private final Consumer<Page> open;
     private ToggleButton first;
@@ -81,14 +96,21 @@ public class Sidebar extends VBox {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        ImageView logo = new ImageView(Ui.logo(64));
+        logo.setPreserveRatio(true);
         logo.setFitWidth(44);
         logo.setFitHeight(44);
-        Label brand = Ui.label("Dos Olivos", "brand");
         brand.setGraphic(logo);
 
         getChildren().addAll(brand, scroll);
         getChildren().addAll(footer);
+    }
+
+    /** Nom et logo choisis dans les paramètres du café ; {@code image} nulle : logo d'origine. */
+    public void brand(String name, Image image) {
+        brand.setText(name);
+        if (image != null) {
+            logo.setImage(image);
+        }
     }
 
     /** Affiche la première page autorisée. */

@@ -33,13 +33,18 @@ public class SettingsView extends ScrollPane {
         this.api = api;
         this.store = store;
 
+        // Les autres comptes ne voient que leur compte, leur mot de passe et, s'ils la gèrent, la caisse.
+        boolean admin = isAdmin();
         VBox left = new VBox(14, account());
         if (api.can("CASH_MANAGE")) {
             left.getChildren().add(cash);
             loadCash();
         }
         left.getChildren().add(password());
-        VBox right = new VBox(14, server(), remoteAccess(), offline, about());
+        VBox right = new VBox(14);
+        if (admin) {
+            right.getChildren().addAll(server(), remoteAccess(), offline, about());
+        }
 
         GridPane columns = new GridPane();
         columns.setHgap(14);
@@ -51,11 +56,24 @@ public class SettingsView extends ScrollPane {
         columns.addRow(0, left, right);
 
         VBox page = new VBox(new VBox(2, Ui.label("Paramètres", "title"),
-                Ui.label("Compte, caisse, serveur et synchronisation", "muted")), columns);
+                Ui.label(admin ? "Compte, caisse, serveur et synchronisation"
+                : api.can("CASH_MANAGE") ? "Compte, caisse et mot de passe" : "Compte et mot de passe", "muted")),
+                columns);
         page.getStyleClass().add("page");
         setContent(page);
         setFitToWidth(true);
-        drawOffline();
+        if (admin) {
+            drawOffline();
+        }
+    }
+
+    private boolean isAdmin() {
+        for (JsonNode role : api.user().path("roles")) {
+            if (role.asText().equals("ADMIN") || role.asText().equals("SUPER_ADMIN")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static VBox card(String title) {

@@ -41,6 +41,7 @@ class TablesScreen extends ConsumerWidget {
 
   Widget _card(BuildContext context, WidgetRef ref, dynamic table) {
     final status = table['status'];
+    final awaitingClear = table['awaitingClear'] == true;
     final api = ref.read(apiProvider);
     return Card(
       child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [
@@ -48,7 +49,7 @@ class TablesScreen extends ConsumerWidget {
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
         Text('${table['capacity']} places', style: const TextStyle(color: cafeMuted)),
         switch (status) {
-          'OCCUPIED' => Pill.alert(label(status)),
+          'OCCUPIED' => awaitingClear ? const Pill('Payée · à libérer') : Pill.alert(label(status)),
           'RESERVED' => Pill(label(status),
               background: const Color(0xFFFDF1DE), foreground: const Color(0xFF8A5300)),
           _ => const Pill('Disponible'),
@@ -61,6 +62,13 @@ class TablesScreen extends ConsumerWidget {
                     ref.read(revisionProvider.notifier).bump();
                   }),
               child: Text(status == 'RESERVED' ? 'Libérer' : 'Réserver')),
+        if (awaitingClear && api.can('ORDER_CREATE'))
+          FilledButton(
+              onPressed: () => attempt(context, () async {
+                    await api.post('/api/tables/${table['id']}/clear');
+                    ref.read(revisionProvider.notifier).bump();
+                  }),
+              child: const Text('Table vide')),
       ]),
     );
   }

@@ -39,8 +39,8 @@ class Management {
         for (final n in await _api.get(path) as List) '${n[labelField]}': '${n['id']}',
       };
 
-  RowAction _delete(String path) =>
-      RowAction('Supprimer', Icons.delete_outline, danger: true, (context, row) async {
+  RowAction _delete(String path, {bool Function(dynamic row)? visible}) =>
+      RowAction('Supprimer', Icons.delete_outline, danger: true, visible: visible, (context, row) async {
         if (await confirm(context, 'Confirmer la suppression ?') && context.mounted) {
           await _send(context, () => _api.delete('$path/${row['id']}'));
         }
@@ -337,7 +337,11 @@ class Management {
             'role',
             'Rôle',
             Kind.choice,
-            () async => {for (final r in roleLabels.entries) r.value: r.key},
+            // Le compte super admin est unique : son rôle n'est pas proposé.
+            () async => {
+                  for (final r in roleLabels.entries)
+                    if (r.key != 'SUPER_ADMIN') r.value: r.key
+                },
             (row) => row == null ? 'WAITER' : '${(row['roles'] as List).first}'),
       ];
 
@@ -358,5 +362,7 @@ class Management {
                 (context, row) => _form(context, 'Employé', _employeeFields(creation: false),
                     (v) => _api.put('/api/users/${row['id']}', _withRoles(v)),
                     row: row)),
+            _delete('/api/users',
+                visible: (u) => !(u['roles'] as List).contains('ADMIN')),
           ]);
 }

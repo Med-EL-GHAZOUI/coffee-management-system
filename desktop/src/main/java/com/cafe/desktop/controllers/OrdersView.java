@@ -83,20 +83,7 @@ public class OrdersView extends ScrollPane {
         if (!o.get("paymentStatus").asText().equals("PAID") && api.can("PAYMENT_PROCESS")) {
             actions.getChildren().add(Ui.button("Encaisser", () -> pay(o)));
         }
-        actions.getChildren().add(Ui.button("Ticket", () -> Ui.async(() -> api.text(path + "/receipt"), text -> {
-            TextArea area = new TextArea(text);
-            area.setFont(Font.font("Consolas", 13));
-            area.setEditable(false);
-            area.setPrefColumnCount(44);
-            Dialog<ButtonType> dialog = new Dialog<>();
-            dialog.getDialogPane().setContent(area);
-            ButtonType print = new ButtonType("Imprimer", ButtonBar.ButtonData.OK_DONE);
-            dialog.getDialogPane().getButtonTypes().addAll(print, ButtonType.CLOSE);
-            Ui.style(dialog, "Ticket", "Commande #" + o.get("orderNumber").asText());
-            if (dialog.showAndWait().filter(print::equals).isPresent()) {
-                print(text);
-            }
-        })));
+        actions.getChildren().add(Ui.button("Ticket", () -> ticket(o)));
         actions.getChildren().add(Ui.button("Changer de table", () -> Ui.async(() -> api.get("/api/tables"),
                 tables -> choose("Table de destination", tables, t -> t.get("tableNumber").asText())
                         .ifPresent(t -> run(() -> api.post(path + "/transfer",
@@ -123,13 +110,33 @@ public class OrdersView extends ScrollPane {
         return actions;
     }
 
+    private void ticket(JsonNode order) {
+        Ui.async(() -> api.text("/api/orders/" + order.get("id").asText() + "/receipt"), text -> {
+            TextArea area = new TextArea(text);
+            area.setFont(Font.font("Consolas", 13));
+            area.setEditable(false);
+            area.setPrefColumnCount(44);
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.getDialogPane().setContent(area);
+            ButtonType print = new ButtonType("Imprimer", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(print, ButtonType.CLOSE);
+            Ui.style(dialog, "Ticket", "Commande #" + order.get("orderNumber").asText());
+            if (dialog.showAndWait().filter(print::equals).isPresent()) {
+                print(text);
+            }
+        });
+    }
+
     private void pay(JsonNode order) {
         TextInputDialog amount = new TextInputDialog(order.get("remaining").asText());
         Ui.style(amount, "Encaisser", "Montant en espèces en MAD, paiement partiel possible");
-        amount.showAndWait().ifPresent(value -> run(() -> api.post(
+        amount.showAndWait().ifPresent(value -> Ui.async(() -> api.post(
                 "/api/orders/" + order.get("id").asText() + "/payments",
                 Map.of("amount", value.replace(',', '.').trim(), "method", "CASH",
-                        "idempotencyKey", UUID.randomUUID().toString()))));
+                        "idempotencyKey", UUID.randomUUID().toString())), paid -> {
+            load();
+            ticket(order);
+        }));
     }
 
     private static void print(String text) {

@@ -270,7 +270,6 @@ public final class Management {
         roles.put("Caissier", "CASHIER");
         roles.put("Serveur", "WAITER");
         roles.put("Responsable stock", "STOCK_KEEPER");
-        roles.put("Super administrateur", "SUPER_ADMIN");
         Field role = Field.choice("role", "Rôle", () -> roles,
                 n -> n == null ? "WAITER" : n.get("roles").get(0).asText());
         view.action("Ajouter", () -> view.form("Nouvel employé", List.of(
@@ -287,6 +286,20 @@ public final class Management {
                     v.put("roles", List.of(v.remove("role")));
                     view.call(() -> api.put("/api/users/" + row.get("id").asText(), v));
                 }));
+        view.onSelected("Supprimer", row -> !hasRole(row, "ADMIN"), row -> {
+            if (Ui.confirm("Supprimer " + row.get("fullName").asText() + " ?")) {
+                view.call(() -> api.delete("/api/users/" + row.get("id").asText()));
+            }
+        });
         return view;
+    }
+
+    private static boolean hasRole(JsonNode user, String role) {
+        for (JsonNode r : user.path("roles")) {
+            if (r.asText().equals(role)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

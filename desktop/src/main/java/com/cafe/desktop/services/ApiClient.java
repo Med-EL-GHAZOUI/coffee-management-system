@@ -125,7 +125,8 @@ public class ApiClient {
         HttpResponse<byte[]> response;
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl() + path))
-                    .timeout(Duration.ofSeconds(15));
+                    // Sauvegardes, restauration et export peuvent être longs.
+                    .timeout(Duration.ofSeconds(path.startsWith("/api/system/") ? 360 : 15));
             if (token != null) {
                 request.header("Authorization", "Bearer " + token);
             }

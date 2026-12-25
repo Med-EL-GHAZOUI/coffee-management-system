@@ -32,6 +32,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:?définir JWT_SECRET (32 caractères minimum)}
       CAFE_ADMIN_PASSWORD: ${CAFE_ADMIN_PASSWORD:-}
       CAFE_SUPERADMIN_PASSWORD: ${CAFE_SUPERADMIN_PASSWORD:-}
+      BACKUP_DIR: /backups
+    volumes:
+      - ../database/backups:/backups
     ports:
       - "${API_PORT:-8080}:8080"
 

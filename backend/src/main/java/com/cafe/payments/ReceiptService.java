@@ -4,6 +4,7 @@ import com.cafe.common.ApiException;
 import com.cafe.orders.Order;
 import com.cafe.orders.OrderItem;
 import com.cafe.orders.OrderRepository;
+import com.cafe.system.AppSettings;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,9 +24,8 @@ public class ReceiptService {
     private final OrderRepository orders;
     private final PaymentRepository payments;
     private final Clock clock;
+    private final AppSettings settings;
 
-    @Value("${cafe.name:Dos Olivos}")
-    private String cafeName;
     @Value("${cafe.currency}")
     private String currency;
 
@@ -34,7 +34,10 @@ public class ReceiptService {
         Order order = orders.findById(orderId).orElseThrow(() -> ApiException.notFound("Commande"));
         String rule = "-".repeat(WIDTH) + "\n";
         StringBuilder out = new StringBuilder();
-        out.append(" ".repeat(Math.max(0, (WIDTH - cafeName.length()) / 2))).append(cafeName).append('\n');
+        for (String header : new String[]{settings.get("name", "Dos Olivos"), settings.get("address", ""),
+                settings.get("phone", "")}) {
+            centered(out, header);
+        }
         out.append("Commande #").append(order.getOrderNumber()).append("  ")
                 .append(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(clock.getZone())
                         .format(order.getCreatedAt())).append('\n').append(rule);
@@ -50,12 +53,24 @@ public class ReceiptService {
         }
         line(out, "TOTAL " + currency, order.getTotalAmount());
         for (Payment p : payments.findByOrderIdOrderByPaidAt(orderId)) {
-            line(out, "Payé " + p.getPaymentMethod(), p.getAmount());
+            if (!p.isCancelled()) {
+                line(out, "Payé " + p.getPaymentMethod(), p.getAmount());
+            }
         }
         if (order.remaining().signum() > 0) {
             line(out, "Reste à payer", order.remaining());
         }
-        return out.append(rule).append("Merci de votre visite\n").toString();
+        out.append(rule);
+        out.append(settings.get("footer", "Merci de votre visite")).append('\n');
+        return out.toString();
+    }
+
+    /** Une ligne trop longue pour le papier est coupée en plusieurs. */
+    private static void centered(StringBuilder out, String text) {
+        for (int i = 0; i < text.length(); i += WIDTH) {
+            String part = text.substring(i, Math.min(i + WIDTH, text.length()));
+            out.append(" ".repeat((WIDTH - part.length()) / 2)).append(part).append('\n');
+        }
     }
 
     private static void line(StringBuilder out, String label, BigDecimal amount) {

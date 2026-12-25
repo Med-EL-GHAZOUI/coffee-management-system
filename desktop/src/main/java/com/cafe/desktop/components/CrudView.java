@@ -2,6 +2,7 @@ package com.cafe.desktop.components;
 
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -20,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Écran liste + formulaire réutilisé par les modules de gestion. */
@@ -116,9 +118,16 @@ public class CrudView extends VBox {
     }
 
     public CrudView onSelected(String label, Consumer<JsonNode> action) {
+        return onSelected(label, row -> true, action);
+    }
+
+    /** Le bouton reste grisé pour les lignes refusées par {@code allowed}. */
+    public CrudView onSelected(String label, Predicate<JsonNode> allowed, Consumer<JsonNode> action) {
         Button button = Ui.button(label,
                 () -> action.accept(table.getSelectionModel().getSelectedItem()));
-        button.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        var selected = table.getSelectionModel().selectedItemProperty();
+        button.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> selected.get() == null || !allowed.test(selected.get()), selected));
         if (label.startsWith("Supprimer") || label.startsWith("Retirer")) {
             button.getStyleClass().add("danger");
         }

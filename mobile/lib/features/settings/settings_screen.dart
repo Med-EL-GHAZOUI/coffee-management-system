@@ -186,13 +186,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ]);
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [
-        _account(),
-        if (ref.watch(apiProvider).can('CASH_MANAGE')) _cash(),
-        _password(),
-        _server(),
-        _synchronization(),
-        _about(),
-        OutlinedButton(onPressed: widget.onLogout, child: const Text('Se déconnecter')),
-      ]);
+  Widget build(BuildContext context) {
+    final api = ref.watch(apiProvider);
+    final roles = api.user?['roles'] as List? ?? const [];
+    // Les autres comptes ne voient que leur compte, leur mot de passe et, s'ils la gèrent, la caisse.
+    final admin = roles.contains('ADMIN') || roles.contains('SUPER_ADMIN');
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      _account(),
+      if (api.can('CASH_MANAGE')) _cash(),
+      _password(),
+      if (admin) ...[_server(), _synchronization(), _about()],
+      OutlinedButton(onPressed: widget.onLogout, child: const Text('Se déconnecter')),
+    ]);
+  }
 }

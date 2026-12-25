@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -35,6 +36,12 @@ class ApiClient {
   Map<String, dynamic>? user;
   Future<bool>? _refreshing;
 
+  /// Appelé à chaque session renouvelée, pour mémoriser l'utilisateur.
+  Future<void> Function(Map<String, dynamic> user)? onUser;
+
+  /// Appelé quand le serveur refuse la session en cours d'utilisation.
+  void Function()? onSessionExpired;
+
   String get baseUrl => _dio.options.baseUrl;
   set baseUrl(String url) => _dio.options.baseUrl = normalize(url);
 
@@ -47,6 +54,14 @@ class ApiClient {
 
   /// Reprend la session enregistrée ; false s'il faut se reconnecter.
   Future<bool> restore() => _refresh();
+
+  /// Reprend la session sans attendre le réseau : le jeton est renouvelé en arrière-plan.
+  Future<bool> resume(Map<String, dynamic> cachedUser) async {
+    if (await tokens.read() == null) return false;
+    user = cachedUser;
+    unawaited(_refresh().then<void>((_) {}, onError: (_) {}));
+    return true;
+  }
 
   Future<void> logout() async {
     try {
@@ -92,6 +107,8 @@ class ApiClient {
       await request('GET', path, null, ResponseType.bytes) as List<int>;
 
   Future<dynamic> request(String method, String path, [Object? body, ResponseType? type]) async {
+    // Session reprise : attendre le premier jeton (hors ligne, l'appelant lit son cache).
+    if (accessToken == null && user != null) await _refresh();
     try {
       return await _send(method, path, body, accessToken, type);
     } on ApiException catch (e) {
@@ -111,8 +128,15 @@ class ApiClient {
       return true;
     } on OfflineException {
       rethrow;
-    } on ApiException {
+    } on ApiException catch (e) {
+      // Une panne du serveur ou du tunnel ne ferme pas la session.
+      if ((e.status ?? 0) >= 500) throw OfflineException();
       await tokens.write(null);
+      if (user != null) {
+        accessToken = null;
+        user = null;
+        onSessionExpired?.call();
+      }
       return false;
     }
   }
@@ -121,6 +145,7 @@ class ApiClient {
     accessToken = data['accessToken'] as String;
     user = Map<String, dynamic>.from(data['user'] as Map);
     await tokens.write(data['refreshToken'] as String);
+    await onUser?.call(user!);
   }
 
   Future<dynamic> _send(String method, String path, Object? body, String? token,

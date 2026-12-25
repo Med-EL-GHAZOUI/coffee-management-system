@@ -45,7 +45,10 @@ public class UserController {
 
     @GetMapping
     List<UserDto> list() {
-        return users.findAll().stream().map(UserDto::from).toList();
+        // Le compte super admin (maintenance) n'apparaît dans aucune liste.
+        return users.findAll().stream()
+                .filter(user -> !user.isDeleted() && !user.roleNames().contains(SUPER_ADMIN))
+                .map(UserDto::from).toList();
     }
 
     @PostMapping
@@ -55,7 +58,9 @@ public class UserController {
         if (users.findByUsernameIgnoreCase(request.username()).isPresent()) {
             throw ApiException.conflict("Nom d'utilisateur déjà pris");
         }
-        protectSuperAdmin(request.roles());
+        if (request.roles().contains(SUPER_ADMIN)) {
+            throw ApiException.forbidden("Il n'existe qu'un seul compte super administrateur");
+        }
         User user = new User();
         user.setFullName(request.fullName());
         user.setUsername(request.username().trim());
@@ -69,9 +74,12 @@ public class UserController {
     @PutMapping("/{id}")
     @Transactional
     UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateUser request) {
-        User user = users.findById(id).orElseThrow(() -> ApiException.notFound("Utilisateur"));
+        User user = find(id);
         protectSuperAdmin(user.roleNames());
         protectSuperAdmin(request.roles());
+        if (request.roles().contains(SUPER_ADMIN) && !user.roleNames().contains(SUPER_ADMIN)) {
+            throw ApiException.forbidden("Il n'existe qu'un seul compte super administrateur");
+        }
         String ownRole = user.roleNames().contains(SUPER_ADMIN) ? SUPER_ADMIN : "ADMIN";
         if (id.equals(currentUser.id()) && (!request.active() || !request.roles().contains(ownRole))) {
             throw ApiException.badRequest("Impossible de retirer vos propres droits administrateur");
@@ -89,7 +97,29 @@ public class UserController {
         return UserDto.from(user);
     }
 
-    /** Seul un super admin peut créer, modifier ou désactiver un compte super admin. */
+    /** L'historique de l'employé est conservé ; son identifiant redevient disponible. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void delete(@PathVariable UUID id) {
+        User user = find(id);
+        if (user.roleNames().contains("ADMIN") || user.roleNames().contains(SUPER_ADMIN)) {
+            throw ApiException.forbidden("Un compte administrateur ne peut pas être supprimé");
+        }
+        audit.log("USER_DELETE", user.getUsername());
+        user.setDeleted(true);
+        user.setActive(false);
+        user.setDeletedUsername(user.getUsername());
+        user.setUsername("supprime-" + id);
+        refreshTokens.revokeAll(id);
+    }
+
+    private User find(UUID id) {
+        return users.findById(id).filter(user -> !user.isDeleted())
+                .orElseThrow(() -> ApiException.notFound("Utilisateur"));
+    }
+
+    /** Seul un super admin peut modifier ou désactiver le compte super admin. */
     private void protectSuperAdmin(Set<String> roleNames) {
         if (roleNames.contains(SUPER_ADMIN) && !currentUser.get().roleNames().contains(SUPER_ADMIN)) {
             throw ApiException.forbidden("Réservé au super administrateur");
