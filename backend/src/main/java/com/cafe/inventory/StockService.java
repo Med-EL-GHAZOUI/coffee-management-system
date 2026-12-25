@@ -68,6 +68,11 @@ public class StockService {
         if (event.kind() != OrderEvent.Kind.PAID) {
             return;
         }
+        // Une commande réencaissée après correction ne consomme pas le stock une seconde fois.
+        if (Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from stock_movements "
+                + "where order_id = ? and movement_type = 'SALE')", Boolean.class, event.orderId()))) {
+            return;
+        }
         Order order = orders.findById(event.orderId()).orElseThrow();
         // Trié par identifiant : deux ventes simultanées verrouillent les lignes dans le même ordre.
         Map<UUID, BigDecimal> consumption = new TreeMap<>();

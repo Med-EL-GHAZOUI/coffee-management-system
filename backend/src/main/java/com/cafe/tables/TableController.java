@@ -66,6 +66,18 @@ public class TableController {
         return move(id, TableStatus.RESERVED, TableStatus.AVAILABLE);
     }
 
+    /** Le serveur confirme que le client a payé et que la table est vide. */
+    @PostMapping("/{id}/clear")
+    @PreAuthorize("hasAuthority('ORDER_CREATE')")
+    @Transactional
+    public CafeTable clear(@PathVariable UUID id) {
+        CafeTable table = locked(id);
+        if (table.getStatus() == TableStatus.OCCUPIED && !table.isAwaitingClear()) {
+            throw ApiException.conflict("Il reste une commande à encaisser sur cette table");
+        }
+        return move(id, TableStatus.OCCUPIED, TableStatus.AVAILABLE);
+    }
+
     private CafeTable move(UUID id, TableStatus from, TableStatus to) {
         CafeTable table = locked(id);
         if (table.getStatus() != from) {

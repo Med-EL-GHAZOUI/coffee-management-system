@@ -1,5 +1,6 @@
 package com.cafe.security;
 
+import com.cafe.system.AppSettings;
 import com.cafe.users.User;
 import com.cafe.users.UserRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -65,12 +66,16 @@ public class SecurityConfig {
 
     /** Les permissions sont relues en base : un retrait ou une désactivation prend effet immédiatement. */
     @Bean
-    Converter<Jwt, AbstractAuthenticationToken> jwtAuthentication(UserRepository users) {
+    Converter<Jwt, AbstractAuthenticationToken> jwtAuthentication(UserRepository users, AppSettings settings) {
         return jwt -> {
             User user = users.findById(UUID.fromString(jwt.getSubject()))
                     .filter(User::isActive)
                     .orElseThrow(() -> new DisabledException("Compte désactivé"));
-            var authorities = user.permissionNames().stream().map(SimpleGrantedAuthority::new).toList();
+            Number epoch = jwt.getClaim("ep");
+            if ((epoch == null ? 0 : epoch.intValue()) != user.getSessionEpoch()) {
+                throw new DisabledException("Session fermée");
+            }
+            var authorities = settings.permissions(user).stream().map(SimpleGrantedAuthority::new).toList();
             return new JwtAuthenticationToken(jwt, authorities, jwt.getSubject());
         };
     }
