@@ -12,24 +12,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
-import java.util.prefs.Preferences;
 
 /** Client REST. Les jetons restent en mémoire : rien de sensible n'est écrit sur le disque. */
 public class ApiClient {
     public static final ObjectMapper JSON = new ObjectMapper();
+    /** Accès par Tailscale Funnel : la même adresse au café comme à distance. */
+    private static final String SERVER_URL = "https://cafe.tail15327e.ts.net";
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
-    private final Preferences preferences = Preferences.userRoot().node("cafe-manager");
     private volatile String accessToken;
     private volatile String refreshToken;
     private volatile JsonNode user;
 
     public String baseUrl() {
-        return preferences.get("server", "http://localhost:8080");
-    }
-
-    public void baseUrl(String url) {
-        preferences.put("server", url.trim().replaceAll("/+$", ""));
+        return SERVER_URL;
     }
 
     public JsonNode user() {
@@ -79,6 +75,10 @@ public class ApiClient {
         return call("DELETE", path, null);
     }
 
+    public byte[] bytes(String path) {
+        return authorized("GET", path, null).body();
+    }
+
     public String text(String path) {
         return new String(authorized("GET", path, null).body(), StandardCharsets.UTF_8);
     }
@@ -125,11 +125,15 @@ public class ApiClient {
         HttpResponse<byte[]> response;
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl() + path))
-                    .timeout(Duration.ofSeconds(15));
+                    // Sauvegardes, restauration et export peuvent être longs.
+                    .timeout(Duration.ofSeconds(path.startsWith("/api/system/") ? 360 : 15));
             if (token != null) {
                 request.header("Authorization", "Bearer " + token);
             }
-            if (body != null) {
+            if (body instanceof byte[] file) {
+                request.header("Content-Type", "application/octet-stream")
+                        .method(method, HttpRequest.BodyPublishers.ofByteArray(file));
+            } else if (body != null) {
                 request.header("Content-Type", "application/json")
                         .method(method, HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body)));
             } else {

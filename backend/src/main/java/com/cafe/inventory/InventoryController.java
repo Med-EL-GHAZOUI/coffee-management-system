@@ -89,7 +89,7 @@ public class InventoryController {
     @GetMapping("/movements")
     List<Map<String, Object>> movements(@RequestParam(required = false) UUID ingredientId) {
         String sql = "select m.id, m.ingredient_id as \"ingredientId\", i.name, i.unit, m.movement_type as type, "
-                + "m.quantity, m.reason, u.full_name as \"user\", m.created_at as \"createdAt\" "
+                + "m.quantity, m.reason, case when u.username = 'superadmin' then '—' else u.full_name end as \"user\", m.created_at as \"createdAt\" "
                 + "from stock_movements m join ingredients i on i.id = m.ingredient_id "
                 + "left join users u on u.id = m.user_id ";
         return ingredientId == null
