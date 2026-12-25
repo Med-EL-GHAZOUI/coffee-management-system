@@ -50,6 +50,18 @@ Ouvrir ensuite le fichier enregistré avec un lecteur PDF ou avec Excel.
 |---|---|
 | <img src="documentation/captures/rapports/pdf.png" alt="Rapport PDF"> | <img src="documentation/captures/rapports/excel.png" alt="Rapport Excel"> |
 
+### Application mobile
+
+| Connexion | Tableau de bord | Menu | Point de vente |
+|---|---|---|---|
+| <img src="documentation/captures/mobile/connexion.png" alt="Connexion" width="220"> | <img src="documentation/captures/mobile/tableau-de-bord.png" alt="Tableau de bord" width="220"> | <img src="documentation/captures/mobile/menu.png" alt="Menu" width="220"> | <img src="documentation/captures/mobile/point-de-vente.png" alt="Point de vente" width="220"> |
+
+| Commandes | Tables | Rapports |  |
+|---|---|---|---|
+| <img src="documentation/captures/mobile/commandes.png" alt="Commandes" width="220"> | <img src="documentation/captures/mobile/tables.png" alt="Tables" width="220"> | <img src="documentation/captures/mobile/rapports.png" alt="Rapports" width="220"> |  |
+
+Sur mobile, les boutons **Export PDF** et **Export Excel** sont en bas de la page **Rapports**.
+
 ## Démarrage
 
 Prérequis : Java 17, Maven 3.9+, Docker Desktop, Flutter (mobile). Commandes PowerShell, depuis la racine.
