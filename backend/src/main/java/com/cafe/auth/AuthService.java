@@ -2,6 +2,9 @@ package com.cafe.auth;
 
 import com.cafe.audit.AuditService;
 import com.cafe.common.ApiException;
+import com.cafe.system.AppSettings;
+import com.cafe.system.Maintenance;
+import jakarta.servlet.http.HttpServletRequest;
 import com.cafe.users.User;
 import com.cafe.users.UserDto;
 import com.cafe.users.UserRepository;
@@ -33,6 +36,8 @@ public class AuthService {
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
     private final AuditService audit;
+    private final AppSettings settings;
+    private final HttpServletRequest request;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${cafe.security.access-token-minutes}")
@@ -63,6 +68,7 @@ public class AuthService {
         }
         user.setFailedLogins(0);
         user.setLockedUntil(null);
+        checkMaintenance(user);
         audit.log(user, "LOGIN", null);
         return issue(user);
     }
@@ -73,6 +79,8 @@ public class AuthService {
         RefreshToken stored = refreshTokens.findById(hash)
                 .filter(t -> t.getExpiresAt().isAfter(Instant.now()))
                 .orElseThrow(() -> ApiException.unauthorized("Session expirée"));
+        // Vérifié avant de consommer le jeton : la session reprend après la maintenance.
+        users.findById(stored.getUserId()).ifPresent(this::checkMaintenance);
         if (refreshTokens.consume(hash) != 1) {
             throw ApiException.unauthorized("Session expirée");
         }
@@ -98,11 +106,18 @@ public class AuthService {
         audit.log(user, "PASSWORD_CHANGE", null);
     }
 
+    private void checkMaintenance(User user) {
+        if (settings.maintenance() && !user.permissionNames().contains(AppSettings.SYSTEM)) {
+            throw Maintenance.inProgress();
+        }
+    }
+
     private Tokens issue(User user) {
         Instant now = Instant.now();
         Duration ttl = Duration.ofMinutes(accessMinutes);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(user.getId().toString())
+                .claim("ep", user.getSessionEpoch())
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .build();
@@ -116,8 +131,10 @@ public class AuthService {
         stored.setTokenHash(hash(refresh));
         stored.setUserId(user.getId());
         stored.setExpiresAt(now.plus(Duration.ofDays(refreshDays)));
+        String agent = request.getHeader("User-Agent");
+        stored.setUserAgent(agent == null ? null : agent.substring(0, Math.min(agent.length(), 200)));
         refreshTokens.save(stored);
-        return new Tokens(access, refresh, ttl.toSeconds(), UserDto.from(user));
+        return new Tokens(access, refresh, ttl.toSeconds(), UserDto.from(user, settings.permissions(user)));
     }
 
     private static String hash(String token) {

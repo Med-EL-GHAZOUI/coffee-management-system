@@ -2,24 +2,41 @@ package com.cafe.desktop.components;
 
 import com.cafe.desktop.services.ApiClient;
 import com.fasterxml.jackson.databind.JsonNode;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Écran liste + formulaire réutilisé par les modules de gestion. */
 public class CrudView extends VBox {
-    public record Column(String title, Function<JsonNode, String> value) {
+    public record Column(String title, Function<JsonNode, String> value, boolean amount) {
+        public Column(String title, Function<JsonNode, String> value) {
+            this(title, value, false);
+        }
+
+        public static Column money(String title, String field) {
+            return new Column(title, n -> n.path(field).isNumber() ? Ui.money(n.path(field)) : "", true);
+        }
+
         public static Column of(String title, String field) {
-            return new Column(title, n -> n.path(field).isNull() ? "" : n.path(field).asText());
+            return new Column(title, n -> n.path(field).isNull() ? "" : Labels.of(n.path(field).asText()));
         }
     }
 
@@ -42,7 +59,11 @@ public class CrudView extends VBox {
     }
 
     private final TableView<JsonNode> table = new TableView<>();
-    private final HBox toolbar;
+    private final ObservableList<JsonNode> rows = FXCollections.observableArrayList();
+    private final FilteredList<JsonNode> visible = new FilteredList<>(rows);
+    private final FlowPane selectionActions = new FlowPane(8, 8);
+    private final HBox header;
+    private final Label count = Ui.label("Chargement…", "muted");
     private final Supplier<JsonNode> loader;
 
     public CrudView(String title, List<Column> columns, Supplier<JsonNode> loader) {
@@ -51,36 +72,66 @@ public class CrudView extends VBox {
         for (Column column : columns) {
             TableColumn<JsonNode, String> c = new TableColumn<>(column.title());
             c.setCellValueFactory(d -> new ReadOnlyStringWrapper(column.value().apply(d.getValue())));
+            if (column.amount()) {
+                c.setComparator(Comparator.comparing(CrudView::amountOf));
+            }
             table.getColumns().add(c);
         }
+        SortedList<JsonNode> sorted = new SortedList<>(visible);
+        sorted.comparatorProperty().bind(table.comparatorProperty());
+        table.setItems(sorted);
+        table.setPlaceholder(Ui.empty("Rien à afficher", "Les éléments ajoutés apparaîtront ici."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         VBox.setVgrow(table, Priority.ALWAYS);
-        toolbar = Ui.row(Ui.label(title, "title"), Ui.spacer(), Ui.button("Actualiser", this::load));
-        getChildren().addAll(toolbar, table);
+        TextField search = new TextField();
+        search.setPromptText("Rechercher…");
+        search.setPrefWidth(280);
+        search.setMinWidth(200);
+        search.textProperty().addListener((o, before, text) -> {
+            String query = text.toLowerCase(Locale.ROOT).trim();
+            visible.setPredicate(row -> columns.stream()
+                    .anyMatch(column -> column.value().apply(row).toLowerCase(Locale.ROOT).contains(query)));
+        });
+        selectionActions.setAlignment(Pos.CENTER_RIGHT);
+        HBox.setHgrow(selectionActions, Priority.ALWAYS);
+        header = Ui.header(title, count, Ui.button("Actualiser", this::load));
+        getChildren().addAll(header, Ui.row(search, selectionActions), table);
         load();
     }
 
     public void load() {
-        Ui.async(loader, rows -> {
-            table.getItems().clear();
-            rows.forEach(table.getItems()::add);
+        Ui.async(loader, loaded -> {
+            List<JsonNode> list = new ArrayList<>();
+            loaded.forEach(list::add);
+            rows.setAll(list);
+            count.setText(list.size() + (list.size() > 1 ? " éléments" : " élément"));
         });
     }
 
+    private static BigDecimal amountOf(String text) {
+        return text.isEmpty() ? BigDecimal.ZERO : new BigDecimal(text.replace(" MAD", ""));
+    }
+
     public CrudView action(String label, Runnable action) {
-        toolbar.getChildren().add(Ui.primary(label, action));
+        header.getChildren().add(Ui.primary(label, action));
         return this;
     }
 
     public CrudView onSelected(String label, Consumer<JsonNode> action) {
-        toolbar.getChildren().add(Ui.button(label, () -> {
-            JsonNode row = table.getSelectionModel().getSelectedItem();
-            if (row == null) {
-                Ui.info("Sélectionnez une ligne");
-            } else {
-                action.accept(row);
-            }
-        }));
+        return onSelected(label, row -> true, action);
+    }
+
+    /** Le bouton reste grisé pour les lignes refusées par {@code allowed}. */
+    public CrudView onSelected(String label, Predicate<JsonNode> allowed, Consumer<JsonNode> action) {
+        Button button = Ui.button(label,
+                () -> action.accept(table.getSelectionModel().getSelectedItem()));
+        var selected = table.getSelectionModel().selectedItemProperty();
+        button.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> selected.get() == null || !allowed.test(selected.get()), selected));
+        if (label.startsWith("Supprimer") || label.startsWith("Retirer")) {
+            button.getStyleClass().add("danger");
+        }
+        selectionActions.getChildren().add(button);
         return this;
     }
 
@@ -137,9 +188,9 @@ public class CrudView extends VBox {
             inputs.put(field, input);
         }
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setHeaderText(title);
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Ui.style(dialog, title, null);
         if (dialog.showAndWait().filter(ButtonType.OK::equals).isEmpty()) {
             return;
         }
