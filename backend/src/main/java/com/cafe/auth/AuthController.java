@@ -1,6 +1,8 @@
 package com.cafe.auth;
 
 import com.cafe.security.CurrentUser;
+import com.cafe.system.AppSettings;
+import com.cafe.users.User;
 import com.cafe.users.UserDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private final AuthService auth;
     private final CurrentUser currentUser;
+    private final AppSettings settings;
 
     public record Login(@NotBlank String username, @NotBlank String password) {
     }
@@ -50,6 +53,7 @@ public class AuthController {
 
     @GetMapping("/me")
     UserDto me() {
-        return UserDto.from(currentUser.get());
+        User user = currentUser.get();
+        return UserDto.from(user, settings.permissions(user));
     }
 }
