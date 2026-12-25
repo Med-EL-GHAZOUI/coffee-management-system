@@ -9,7 +9,8 @@ public final class Labels {
             Map.entry("READY", "Prête"), Map.entry("SERVED", "Servie"), Map.entry("COMPLETED", "Terminée"),
             Map.entry("ORDERED", "Commandé"), Map.entry("RECEIVED", "Reçu"), Map.entry("CANCELLED", "Annulé"),
             Map.entry("AVAILABLE", "Disponible"), Map.entry("OCCUPIED", "Occupée"),
-            Map.entry("RESERVED", "Réservée"), Map.entry("true", "Oui"), Map.entry("false", "Non"));
+            Map.entry("RESERVED", "Réservée"), Map.entry("CASH", "Espèces"), Map.entry("CARD", "Carte"), Map.entry("MOBILE", "Mobile"),
+            Map.entry("OTHER", "Autre"), Map.entry("true", "Oui"), Map.entry("false", "Non"));
 
     private Labels() {
     }

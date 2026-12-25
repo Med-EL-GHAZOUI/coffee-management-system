@@ -20,7 +20,8 @@ class Remote extends ConsumerWidget {
         error: (e, _) => ListView(children: [
           Padding(padding: const EdgeInsets.all(32), child: Text('$e', textAlign: TextAlign.center))
         ]),
-        data: (loaded) => ListView(padding: const EdgeInsets.all(12), children: [
+        // La marge basse laisse la place au bouton flottant.
+        data: (loaded) => ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 88), children: [
           if (loaded.offline)
             const Card(
                 child: ListTile(
