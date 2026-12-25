@@ -45,7 +45,7 @@ public class ExpenseController {
         LocalDate end = to != null ? to : LocalDate.now(clock);
         LocalDate start = from != null ? from : end.withDayOfMonth(1);
         return jdbc.queryForList("select e.id, e.category, e.description, e.amount, e.expense_date::text as date, "
-                        + "e.cash_session_id is not null as \"paidFromCash\", u.full_name as \"user\" "
+                        + "e.cash_session_id is not null as \"paidFromCash\", case when u.username = 'superadmin' then '—' else u.full_name end as \"user\" "
                         + "from expenses e join users u on u.id = e.user_id "
                         + "where e.expense_date between ? and ? order by e.expense_date desc, e.created_at desc",
                 Date.valueOf(start), Date.valueOf(end));
