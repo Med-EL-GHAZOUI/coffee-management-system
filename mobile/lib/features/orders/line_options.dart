@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/ui.dart';
 import 'order_draft.dart';
 
 /// Choix des suppléments et de la note ; retourne null si la feuille est fermée.
-Future<OrderLine?> askLineOptions(BuildContext context, dynamic product, List<dynamic> supplements) =>
+Future<OrderLine?> askLineOptions(
+        BuildContext context, String title, List<dynamic> supplements, OrderLine line) =>
     showModalBottomSheet<OrderLine>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _LineOptions(product, supplements),
+      showDragHandle: true,
+      builder: (_) => _LineOptions(title, supplements, line),
     );
 
 class _LineOptions extends StatefulWidget {
-  const _LineOptions(this.product, this.supplements);
-  final dynamic product;
+  const _LineOptions(this.title, this.supplements, this.line);
+  final String title;
   final List<dynamic> supplements;
+  final OrderLine line;
 
   @override
   State<_LineOptions> createState() => _LineOptionsState();
 }
 
 class _LineOptionsState extends State<_LineOptions> {
-  final Set<String> _chosen = {};
-  final _note = TextEditingController();
+  late final Set<String> _chosen = {...widget.line.supplementIds};
+  late final _note = TextEditingController(text: widget.line.note);
 
   @override
   void dispose() {
@@ -33,10 +37,10 @@ class _LineOptionsState extends State<_LineOptions> {
   @override
   Widget build(BuildContext context) => Padding(
         // La feuille reste au-dessus du clavier.
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(widget.product['name'], style: Theme.of(context).textTheme.titleMedium),
+          child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+            SheetHeader(widget.title),
             for (final s in widget.supplements)
               CheckboxListTile(
                 title: Text(s['name']),
@@ -53,9 +57,12 @@ class _LineOptionsState extends State<_LineOptions> {
             FilledButton(
               onPressed: () => Navigator.pop(
                   context,
-                  OrderLine(widget.product['id'],
-                      supplementIds: _chosen.toList(), note: _note.text.trim())),
-              child: const Text('Ajouter'),
+                  OrderLine(widget.line.productId,
+                      variantId: widget.line.variantId,
+                      quantity: widget.line.quantity,
+                      supplementIds: _chosen.toList(),
+                      note: _note.text.trim())),
+              child: const Text('Valider'),
             ),
           ]),
         ),

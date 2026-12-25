@@ -32,7 +32,7 @@ void main() {
     final message = await submitOrder(_Offline(), store, [
       OrderLine('p1', quantity: 2),
       OrderLine('p1', supplementIds: ['s1'], note: 'sans sucre'),
-    ]);
+    ], tableId: 't1');
     expect(message, contains('Hors ligne'));
     expect(await store.pending(), hasLength(1));
     final payload = jsonDecode((await store.pending()).first['payload'] as String);
