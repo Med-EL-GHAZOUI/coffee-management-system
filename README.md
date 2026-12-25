@@ -33,16 +33,20 @@ Captures de l'application avec des données de démonstration. Crédits des phot
 
 Réservé aux comptes autorisés à consulter les rapports.
 
-1. Menu **Gestion → Rapports**.
-2. Choisir les dates **Du** / **au** puis **Afficher**, ou un raccourci : **Aujourd'hui**, **7 jours**, **Ce mois**.
-3. Cliquer **Export PDF** ou **Export Excel** et choisir où enregistrer le fichier.
-4. Ouvrir le fichier avec un lecteur PDF ou avec Excel.
+<img src="documentation/captures/rapports/etapes.png" alt="Les trois étapes sur la page Rapports">
 
-<img src="documentation/captures/desktop/rapports.png" alt="Page Rapports">
+1. **Ouvrir la page** : menu **Gestion → Rapports**.
+2. **Choisir la période** : dates **Du** et **au** puis **Afficher**, ou **Aujourd'hui**, **7 jours**, **Ce mois**.
+3. **Exporter** : **Export PDF** ou **Export Excel** (en haut à droite), puis choisir où enregistrer le fichier.
 
-Le classeur Excel contient quatre feuilles : *Synthèse*, *Ventes par jour*, *Produits* et *Consommation*.
+Ouvrir ensuite le fichier enregistré avec un lecteur PDF ou avec Excel.
 
-| Export PDF (page 1) | Export Excel (feuille Synthèse) |
+| | PDF | Excel |
+|---|---|---|
+| Usage | Lire, imprimer, envoyer | Trier, filtrer, recalculer |
+| Contenu | Indicateurs, points clés, ventes par jour, produits les plus vendus | Feuilles *Synthèse*, *Ventes par jour*, *Produits*, *Consommation* |
+
+| Rapport PDF (page 1) | Rapport Excel (feuille Synthèse) |
 |---|---|
 | <img src="documentation/captures/rapports/pdf.png" alt="Rapport PDF"> | <img src="documentation/captures/rapports/excel.png" alt="Rapport Excel"> |
 
