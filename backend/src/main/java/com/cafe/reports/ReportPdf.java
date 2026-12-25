@@ -5,6 +5,8 @@ import com.lowagie.text.pdf.*;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -17,13 +19,13 @@ import java.util.Map;
 
 /** Mise en page du rapport PDF, aux couleurs de l'application. */
 final class ReportPdf {
-    private static final Color GREEN = new Color(0x05552c);
-    private static final Color DARK = new Color(0x06231a);
-    private static final Color CREAM = new Color(0xf3f2e3);
-    private static final Color LINE = new Color(0xc9d6c8);
-    private static final Color MUTED = new Color(0x6b746c);
-    private static final Color AMBER = new Color(0xf0a030);
-    private static final Color RED = new Color(0xe5534b);
+    private static final Color PRIMARY = new Color(0xa9141a);
+    private static final Color DARK = new Color(0x3b1a0b);
+    private static final Color CREAM = new Color(0xfaf4e8);
+    private static final Color LINE = new Color(0xe4d3bd);
+    private static final Color MUTED = new Color(0x7d6a5e);
+    private static final Color GOLD = new Color(0xe8ae1e);
+    private static final Color PROFIT = new Color(0x2e7d32);
 
     private static final DateTimeFormatter LONG_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE);
     private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE);
@@ -60,12 +62,14 @@ final class ReportPdf {
     private static PdfPTable header(LocalDate from, LocalDate to) {
         PdfPTable table = fullWidth(1);
         PdfPCell cell = new PdfPCell();
-        cell.setBackgroundColor(GREEN);
+        cell.setBackgroundColor(PRIMARY);
         cell.setBorder(Rectangle.BOTTOM);
-        cell.setBorderColor(AMBER);
+        cell.setBorderColor(GOLD);
         cell.setBorderWidth(4);
         cell.setPadding(18);
-        cell.setPaddingTop(12);
+        cell.setPaddingTop(22);
+        cell.setMinimumHeight(92);
+        cell.setCellEvent(logo());
         cell.addElement(new Paragraph("Rapport d'activité", font(22, Font.BOLD, Color.WHITE)));
         cell.addElement(new Paragraph("Du " + LONG_DATE.format(from) + " au " + LONG_DATE.format(to),
                 font(11, Font.NORMAL, CREAM)));
@@ -73,17 +77,32 @@ final class ReportPdf {
         return table;
     }
 
+    /** Dessine le logo à droite du bandeau, centré en hauteur. */
+    private static PdfPCellEvent logo() {
+        return (cell, position, canvases) -> {
+            try {
+                Image image = Image.getInstance(ReportLogo.PNG);
+                image.scaleToFit(72, 72);
+                image.setAbsolutePosition(position.getRight() - image.getScaledWidth() - 16,
+                        position.getBottom() + (position.getHeight() - image.getScaledHeight()) / 2);
+                canvases[PdfPTable.TEXTCANVAS].addImage(image);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        };
+    }
+
     /** Six cartes, sur deux rangées de trois. */
     private static PdfPTable indicators(ReportService.Summary s) {
         PdfPTable grid = fullWidth(3);
         grid.setSpacingBefore(12);
-        grid.addCell(card("Chiffre d'affaires", money(s.revenue()), GREEN));
+        grid.addCell(card("Chiffre d'affaires", money(s.revenue()), PRIMARY));
         grid.addCell(card("Commandes payées", String.valueOf(s.orders()), DARK));
         grid.addCell(card("Panier moyen", money(s.averageBasket()), DARK));
         grid.addCell(card("Dépenses", money(s.expenses()), DARK));
         grid.addCell(card("Coût des produits vendus", money(s.costOfGoods()), DARK));
         grid.addCell(card("Bénéfice estimé", money(s.estimatedProfit()),
-                s.estimatedProfit().signum() < 0 ? RED : GREEN));
+                s.estimatedProfit().signum() < 0 ? PRIMARY : PROFIT));
         return grid;
     }
 
@@ -107,7 +126,7 @@ final class ReportPdf {
         cell.setBorderColor(LINE);
         cell.setPadding(26);
         cell.setPaddingTop(18);
-        Paragraph title = new Paragraph("Aucune activité sur cette période", font(14, Font.BOLD, GREEN));
+        Paragraph title = new Paragraph("Aucune activité sur cette période", font(14, Font.BOLD, PRIMARY));
         title.setAlignment(Element.ALIGN_CENTER);
         Paragraph hint = new Paragraph("Aucune vente ni consommation de stock n'a été enregistrée. "
                 + "Choisissez d'autres dates dans l'écran Rapports.", font(10, Font.NORMAL, MUTED));
@@ -182,9 +201,9 @@ final class ReportPdf {
 
     private static PdfPCell totalCell(String text, int alignment, int columns) {
         PdfPCell cell = body(text, alignment, 0);
-        cell.setPhrase(new Phrase(text, font(9, Font.BOLD, GREEN)));
+        cell.setPhrase(new Phrase(text, font(9, Font.BOLD, PRIMARY)));
         cell.setColspan(columns);
-        cell.setBorderColor(GREEN);
+        cell.setBorderColor(PRIMARY);
         return cell;
     }
 
@@ -192,7 +211,7 @@ final class ReportPdf {
         return (cell, position, canvases) -> {
             PdfContentByte canvas = canvases[PdfPTable.BACKGROUNDCANVAS];
             canvas.saveState();
-            canvas.setColorFill(GREEN);
+            canvas.setColorFill(PRIMARY);
             canvas.rectangle(position.getLeft() + 12, position.getBottom() + 5,
                     (position.getWidth() - 20) * ratio, position.getHeight() - 10);
             canvas.fill();
@@ -244,7 +263,7 @@ final class ReportPdf {
         PdfPTable table = fullWidth(widths.length);
         table.setWidths(widths);
         table.setSpacingBefore(18);
-        PdfPCell heading = new PdfPCell(new Phrase(title, font(13, Font.BOLD, GREEN)));
+        PdfPCell heading = new PdfPCell(new Phrase(title, font(13, Font.BOLD, PRIMARY)));
         heading.setColspan(widths.length);
         heading.setBorder(Rectangle.NO_BORDER);
         heading.setPaddingLeft(0);
@@ -252,7 +271,7 @@ final class ReportPdf {
         table.addCell(heading);
         for (int c = 0; c < headers.length; c++) {
             PdfPCell cell = new PdfPCell(new Phrase(headers[c], font(9, Font.BOLD, Color.WHITE)));
-            cell.setBackgroundColor(GREEN);
+            cell.setBackgroundColor(PRIMARY);
             cell.setBorder(Rectangle.NO_BORDER);
             cell.setPadding(6);
             cell.setHorizontalAlignment(c >= firstNumeric ? Element.ALIGN_RIGHT : Element.ALIGN_LEFT);

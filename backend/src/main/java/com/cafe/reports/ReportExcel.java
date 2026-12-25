@@ -3,6 +3,7 @@ package com.cafe.reports;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellReference;
+import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
@@ -25,13 +26,13 @@ import java.util.Map;
  * restent de vraies valeurs, pour pouvoir trier, filtrer et recalculer.
  */
 final class ReportExcel {
-    private static final int GREEN = 0x05552c;
-    private static final int DARK = 0x06231a;
-    private static final int CREAM = 0xf3f2e3;
-    private static final int LINE = 0xc9d6c8;
-    private static final int MUTED = 0x6b746c;
-    private static final int AMBER = 0xf0a030;
-    private static final int RED = 0xe5534b;
+    private static final int PRIMARY = 0xa9141a;
+    private static final int DARK = 0x3b1a0b;
+    private static final int CREAM = 0xfaf4e8;
+    private static final int LINE = 0xe4d3bd;
+    private static final int MUTED = 0x7d6a5e;
+    private static final int GOLD = 0xe8ae1e;
+    private static final int PROFIT = 0x2e7d32;
     private static final int WHITE = 0xffffff;
 
     private static final String MONEY = "#,##0.00 \"MAD\"";
@@ -113,22 +114,23 @@ final class ReportExcel {
     private void summary(ReportService.Summary s, List<Map<String, Object>> salesDays, int periodDays,
                          List<Map<String, Object>> products, boolean idle) {
         Sheet sheet = sheet("Synthèse", 30, 30, 30);
-        Look title = Look.text(WHITE).size(20).strong().on(GREEN);
+        Look title = Look.text(WHITE).size(20).strong().on(PRIMARY);
         banner(sheet, 0, 36, "Rapport d'activité", title);
         banner(sheet, 1, 22, "Du " + LONG_DATE.format(s.from()) + " au " + LONG_DATE.format(s.to()),
-                Look.text(CREAM).size(11).on(GREEN).underlined(AMBER));
+                Look.text(CREAM).size(11).on(PRIMARY).underlined(GOLD));
+        logo(sheet, 2, 68);
 
         cards(sheet, 3, new String[]{"Chiffre d'affaires", "Commandes payées", "Panier moyen"},
                 new Number[]{s.revenue(), s.orders(), s.averageBasket()},
-                new String[]{MONEY, COUNT, MONEY}, new int[]{GREEN, DARK, DARK});
+                new String[]{MONEY, COUNT, MONEY}, new int[]{PRIMARY, DARK, DARK});
         cards(sheet, 5, new String[]{"Dépenses", "Coût des produits vendus", "Bénéfice estimé"},
                 new Number[]{s.expenses(), s.costOfGoods(), s.estimatedProfit()},
                 new String[]{MONEY, MONEY, MONEY},
-                new int[]{DARK, DARK, s.estimatedProfit().signum() < 0 ? RED : GREEN});
+                new int[]{DARK, DARK, s.estimatedProfit().signum() < 0 ? PRIMARY : PROFIT});
 
         if (idle) {
             banner(sheet, 8, 30, "Aucune activité sur cette période",
-                    Look.text(GREEN).size(14).strong().aligned(HorizontalAlignment.CENTER));
+                    Look.text(PRIMARY).size(14).strong().aligned(HorizontalAlignment.CENTER));
             banner(sheet, 9, 20, "Aucune vente ni consommation de stock n'a été enregistrée.",
                     Look.text(MUTED).aligned(HorizontalAlignment.CENTER));
         } else if (!salesDays.isEmpty()) {
@@ -147,7 +149,7 @@ final class ReportExcel {
 
     private void highlights(Sheet sheet, int rowIndex, List<Map<String, Object>> salesDays, int periodDays,
                             List<Map<String, Object>> products) {
-        put(row(sheet, rowIndex, 24), 0, "Points clés", Look.text(GREEN).size(13).strong());
+        put(row(sheet, rowIndex, 24), 0, "Points clés", Look.text(PRIMARY).size(13).strong());
         Map<String, Object> best = salesDays.stream()
                 .max((x, y) -> ReportPdf.number(x.get("revenue")).compareTo(ReportPdf.number(y.get("revenue"))))
                 .orElseThrow();
@@ -215,11 +217,12 @@ final class ReportExcel {
 
     /** Titre, en-têtes figés et filtrables, lignes alternées et total. Renvoie la première ligne libre. */
     private int table(Sheet sheet, String title, List<Column> columns, List<Object[]> rows, String emptyMessage) {
-        put(row(sheet, 0, 26), 0, title, Look.text(GREEN).size(14).strong());
+        put(row(sheet, 0, 48), 0, title, Look.text(PRIMARY).size(14).strong());
+        logo(sheet, columns.size() - 1, 60);
         Row header = row(sheet, HEADER_ROW, 22);
         for (int c = 0; c < columns.size(); c++) {
             put(header, c, columns.get(c).header(),
-                    Look.text(WHITE).strong().on(GREEN).aligned(alignment(columns.get(c))));
+                    Look.text(WHITE).strong().on(PRIMARY).aligned(alignment(columns.get(c))));
         }
         sheet.createFreezePane(0, HEADER_ROW + 1);
         sheet.setRepeatingRows(new CellRangeAddress(HEADER_ROW, HEADER_ROW, -1, -1));
@@ -244,7 +247,7 @@ final class ReportExcel {
             return next;
         }
         Row total = row(sheet, next, 20);
-        Look look = Look.text(GREEN).strong().underlined(GREEN);
+        Look look = Look.text(PRIMARY).strong().underlined(PRIMARY);
         for (int c = 0; c < columns.size(); c++) {
             Column column = columns.get(c);
             Cell cell = put(total, c, c == 0 ? "Total" : null, look.as(column.format()).aligned(alignment(column)));
@@ -269,7 +272,7 @@ final class ReportExcel {
 
     private void dataBar(Sheet sheet, CellRangeAddress range) {
         SheetConditionalFormatting formatting = sheet.getSheetConditionalFormatting();
-        ConditionalFormattingRule rule = formatting.createConditionalFormattingRule(color(GREEN));
+        ConditionalFormattingRule rule = formatting.createConditionalFormattingRule(color(PRIMARY));
         DataBarFormatting bar = rule.getDataBarFormatting();
         bar.setIconOnly(true); // la barre seule : le montant est déjà dans la colonne voisine
         bar.setWidthMin(0);
@@ -278,6 +281,35 @@ final class ReportExcel {
         bar.getMinThreshold().setValue(0d);
         bar.getMaxThreshold().setRangeType(ConditionalFormattingThreshold.RangeType.MAX);
         formatting.addConditionalFormatting(new CellRangeAddress[]{range}, rule);
+    }
+
+    /** Logo carré de {@code size} pixels, calé en haut à droite de la colonne donnée. */
+    private void logo(Sheet sheet, int column, int size) {
+        int picture = book.addPicture(ReportLogo.PNG, Workbook.PICTURE_TYPE_PNG);
+        int left = Math.max(0, Math.round(sheet.getColumnWidthInPixels(column)) - size - 6);
+        int top = 3;
+        ClientAnchor anchor = book.getCreationHelper().createClientAnchor();
+        anchor.setAnchorType(ClientAnchor.AnchorType.MOVE_DONT_RESIZE);
+        anchor.setCol1(column);
+        anchor.setCol2(column);
+        anchor.setDx1(left * Units.EMU_PER_PIXEL);
+        anchor.setDx2((left + size) * Units.EMU_PER_PIXEL);
+        anchor.setDy1(top * Units.EMU_PER_PIXEL);
+        // Le bas tombe dans la première ligne qui peut contenir ce qu'il reste de hauteur.
+        int row = 0;
+        int bottom = top + size;
+        while (sheet.getRow(row) != null) {
+            int height = Math.round(sheet.getRow(row).getHeightInPoints() * Units.PIXEL_DPI / Units.POINT_DPI);
+            if (bottom <= height) {
+                break;
+            }
+            bottom -= height;
+            row++;
+        }
+        anchor.setRow1(0);
+        anchor.setRow2(row);
+        anchor.setDy2(bottom * Units.EMU_PER_PIXEL);
+        sheet.createDrawingPatriarch().createPicture(anchor, picture);
     }
 
     /** Feuille sans quadrillage, imprimée sur une page de large avec un numéro de page. */
@@ -354,7 +386,7 @@ final class ReportExcel {
             style.setRightBorderColor(color(WHITE));
         }
         if (look.bottomLine() != null) {
-            style.setBorderBottom(look.bottomLine() == AMBER ? BorderStyle.THICK : BorderStyle.THIN);
+            style.setBorderBottom(look.bottomLine() == GOLD ? BorderStyle.THICK : BorderStyle.THIN);
             style.setBottomBorderColor(color(look.bottomLine()));
         }
         return style;
