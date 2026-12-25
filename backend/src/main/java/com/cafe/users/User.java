@@ -20,6 +20,9 @@ public class User {
     private String username;
     private String passwordHash;
     private boolean active = true;
+    private boolean deleted;
+    private String deletedUsername;
+    private int sessionEpoch;
     private int failedLogins;
     private Instant lockedUntil;
     private Instant createdAt = Instant.now();

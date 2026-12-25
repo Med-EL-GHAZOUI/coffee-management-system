@@ -58,4 +58,26 @@ public class PaymentService {
         audit.log("PAYMENT", "#" + order.getOrderNumber() + " " + amount + " " + method);
         return payment;
     }
+
+    /** Correction : le paiement reste en base, marqué annulé, et la commande redevient à encaisser. */
+    @Transactional
+    public void cancel(UUID paymentId, String reason) {
+        UUID orderId = payments.orderIdOf(paymentId).orElseThrow(() -> ApiException.notFound("Paiement"));
+        Order order = orders.locked(orderId);
+        Payment payment = payments.findById(paymentId).orElseThrow();
+        if (payment.isCancelled()) {
+            throw ApiException.conflict("Paiement déjà annulé");
+        }
+        if (payment.getPaymentMethod() == PaymentMethod.CASH && !sessions.lockOpen()
+                .map(s -> s.getId().equals(payment.getCashSessionId())).orElse(false)) {
+            throw ApiException.conflict("La caisse de ce paiement est clôturée : rouvrez-la d'abord");
+        }
+        payment.setStatus("CANCELLED");
+        payment.setCancelReason(reason);
+        payment.setCancelledBy(currentUser.id());
+        payment.setCancelledAt(clock.instant());
+        order.setPaidAmount(order.getPaidAmount().subtract(payment.getAmount()));
+        orders.unsettle(order);
+        audit.log("PAYMENT_CANCEL", "#" + order.getOrderNumber() + " " + payment.getAmount() + " " + reason);
+    }
 }
