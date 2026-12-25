@@ -69,6 +69,7 @@ public class ReportService {
         return jdbc.queryForList("select to_char(d, 'YYYY-MM-DD') as day, coalesce(sum(p.amount), 0) as revenue "
                         + "from generate_series(?::date, ?::date, interval '1 day') d "
                         + "left join payments p on (p.paid_at at time zone ?)::date = d::date "
+                        + "and p.status <> 'CANCELLED' "
                         + "group by d order by d",
                 Date.valueOf(from), Date.valueOf(to), clock.getZone().getId());
     }
@@ -92,7 +93,8 @@ public class ReportService {
     }
 
     private BigDecimal revenue(LocalDate from, LocalDate to) {
-        return jdbc.queryForObject("select coalesce(sum(amount), 0) from payments where paid_at >= ? and paid_at < ?",
+        return jdbc.queryForObject("select coalesce(sum(amount), 0) from payments where status <> 'CANCELLED' "
+                        + "and paid_at >= ? and paid_at < ?",
                 BigDecimal.class, start(from), end(to));
     }
 

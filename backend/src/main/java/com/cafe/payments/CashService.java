@@ -58,6 +58,24 @@ public class CashService {
         return session;
     }
 
+    /** Seule la dernière caisse clôturée peut être rouverte, tant qu'aucune autre n'est ouverte. */
+    public void reopen(UUID sessionId, String reason) {
+        if (sessions.findByClosedAtIsNull().isPresent()) {
+            throw ApiException.conflict("Une caisse est déjà ouverte");
+        }
+        CashSession session = sessions.findTop60ByOrderByOpenedAtDesc().stream().findFirst()
+                .filter(s -> s.getId().equals(sessionId))
+                .orElseThrow(() -> ApiException.conflict("Seule la dernière caisse peut être rouverte"));
+        // L'ancienne clôture reste lisible dans le journal.
+        audit.log("CASH_REOPEN", "compté " + session.getCountedAmount() + ", écart " + session.getDifference()
+                + " : " + reason);
+        session.setClosedAt(null);
+        session.setClosedBy(null);
+        session.setCountedAmount(null);
+        session.setExpectedAmount(null);
+        session.setDifference(null);
+    }
+
     public BigDecimal expected(CashSession session) {
         BigDecimal out = movements.stream().map(m -> m.cashOut(session.getId()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
