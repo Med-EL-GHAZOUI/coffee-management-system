@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'application est toujours claire : mêmes thèmes en mode sombre. -->
+<resources>
+    <!-- Affiché pendant le démarrage du processus -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <!-- Fond de la fenêtre derrière l'interface Flutter -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/cafe_cream</item>
+    </style>
+</resources>
