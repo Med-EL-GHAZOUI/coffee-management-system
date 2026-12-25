@@ -31,8 +31,29 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?définir JWT_SECRET (32 caractères minimum)}
       CAFE_ADMIN_PASSWORD: ${CAFE_ADMIN_PASSWORD:-}
+      CAFE_SUPERADMIN_PASSWORD: ${CAFE_SUPERADMIN_PASSWORD:-}
+      BACKUP_DIR: /backups
+    volumes:
+      - ../database/backups:/backups
     ports:
       - "${API_PORT:-8080}:8080"
+
+  # Accès à distance (Tailscale Funnel) : démarré seulement avec COMPOSE_PROFILES=distance.
+  tailscale:
+    image: tailscale/tailscale:latest
+    profiles: ["distance"]
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: cafe
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/funnel.json
+    volumes:
+      - tsstate:/var/lib/tailscale
+      - ./tailscale:/config:ro
 
   backup:
     image: postgres:16-alpine
@@ -57,3 +78,4 @@ services:
 
 volumes:
   pgdata:
+  tsstate:
