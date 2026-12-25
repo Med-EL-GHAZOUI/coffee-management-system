@@ -1,0 +1,9 @@
+CREATE TABLE cafe_tables (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    table_number VARCHAR(20) UNIQUE NOT NULL,
+    area VARCHAR(50),
+    capacity INTEGER NOT NULL DEFAULT 4 CHECK (capacity > 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE','OCCUPIED','RESERVED')),
+    archived BOOLEAN NOT NULL DEFAULT FALSE,
+    version BIGINT NOT NULL DEFAULT 0
+);
