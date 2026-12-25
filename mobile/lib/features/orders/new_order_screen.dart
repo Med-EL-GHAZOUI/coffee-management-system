@@ -299,11 +299,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ? Center(child: Text('${result.error}'))
                 : visible.isEmpty
                     ? const Empty('Aucun produit trouvé', 'Essayez un autre nom ou une autre catégorie.')
-                    : GridView.extent(
-                        maxCrossAxisExtent: 180,
-                        childAspectRatio: 0.95,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
+                    : GridView(
+                        // Hauteur fixe : photo, deux lignes de nom et prix tiennent même sur une carte étroite.
+                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 180,
+                            mainAxisExtent: 112 + MediaQuery.textScalerOf(context).scale(68),
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8),
                         padding: const EdgeInsets.all(12),
                         children: [for (final p in visible) _tile(p)]),
       ),

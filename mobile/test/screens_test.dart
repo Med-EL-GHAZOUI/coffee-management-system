@@ -182,6 +182,20 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // Trois colonnes à cette largeur : les cartes sont les plus étroites.
+  testWidgets('les cartes tiennent sur un téléphone de 411 de large', (tester) async {
+    tester.view.physicalSize = const Size(411, 914);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(HomeShell(onLogout: () async {}), _Api(_all)));
+    await _settle(tester);
+    for (final page in const ['Point de vente', 'Tables']) {
+      await _openMenu(tester, page);
+      expect(tester.takeException(), isNull, reason: page);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('une vente avec taille arrive dans la commande', (tester) async {
     await _phone(tester);
     await tester.pumpWidget(_app(HomeShell(onLogout: () async {}), _Api(_all)));

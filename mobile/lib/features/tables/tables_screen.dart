@@ -30,9 +30,11 @@ class TablesScreen extends ConsumerWidget {
                 '$reserved réservée(s)',
                 style: const TextStyle(color: cafeMuted)),
           ),
-          GridView.extent(
-              maxCrossAxisExtent: 180,
-              childAspectRatio: 0.9,
+          GridView(
+              // Hauteur fixe : le bouton reste entier même sur une carte étroite.
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 180,
+                  mainAxisExtent: 90 + MediaQuery.textScalerOf(context).scale(90)),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [for (final t in tables) _card(context, ref, t)]),
