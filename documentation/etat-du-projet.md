@@ -10,14 +10,16 @@ achats, gestion, rapports, paramètres).
 ## Pas encore fait
 - Présences et horaires des employés.
 - Documentation Swagger / OpenAPI, diagrammes UML.
-- Installateur Windows `.exe` (jpackage) et APK de production signé.
+- Installateur Windows (l'exécutable portable existe : `desktop/build-exe.ps1`) et APK de production signé.
 - Notifications temps réel sur le Desktop (le Desktop actualise à la demande).
-- Remise depuis le mobile.
+- Remise, vente à emporter et paiement autre qu'en espèces dans les applications (l'API les accepte).
+- Écran de consultation du journal d'audit.
+- Adresse du serveur configurable sans recompiler.
 - QR code menu, commande client, multi-cafés, prévisions IA.
 
 ## Limites connues
-- Le Desktop et le Mobile exigent le serveur pour se connecter : le mode hors ligne couvre une coupure
-  après connexion.
+- La première connexion exige le serveur. Ensuite, le Mobile rouvre sa session enregistrée ; le Desktop
+  redemande la connexion à chaque lancement.
 - Une opération hors ligne est attribuée à l'utilisateur connecté au moment de l'envoi, et datée de l'envoi.
 - La consommation d'ingrédients des suppléments n'est pas suivie.
 - Non vérifié : image Docker et `docker compose up` (Docker Desktop arrêté), application mobile sur

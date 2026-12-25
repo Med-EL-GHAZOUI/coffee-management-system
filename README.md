@@ -8,9 +8,43 @@ Gestion de café : backend Spring Boot, caisse Desktop JavaFX et application mob
 | `desktop/` | Caisse et administration (JavaFX 21) |
 | `mobile/` | Application employés / gérant (Flutter) |
 | `infrastructure/` | Docker Compose, sauvegarde |
-| `documentation/` | Architecture, base de données, API |
+| `documentation/` | [Documentation](documentation/README.md) : utilisation, installation, architecture, API, données |
 
 Devise : MAD. Fuseau : Africa/Casablanca.
+
+## Aperçu
+
+Captures de l'application avec des données de démonstration. Crédits des photos de produits :
+[credits-photos.md](documentation/credits-photos.md).
+
+### Caisse et administration (desktop)
+
+| Connexion | Tableau de bord |
+|---|---|
+| <img src="documentation/captures/desktop/connexion.png" alt="Connexion"> | <img src="documentation/captures/desktop/tableau-de-bord.png" alt="Tableau de bord"> |
+| **Point de vente** | **Commandes en cours** |
+| <img src="documentation/captures/desktop/point-de-vente.png" alt="Point de vente"> | <img src="documentation/captures/desktop/commandes.png" alt="Commandes en cours"> |
+| **Plan des tables** | **Produits** |
+| <img src="documentation/captures/desktop/tables.png" alt="Plan des tables"> | <img src="documentation/captures/desktop/produits.png" alt="Produits"> |
+| **Stocks** | **Employés** |
+| <img src="documentation/captures/desktop/stocks.png" alt="Stocks"> | <img src="documentation/captures/desktop/employes.png" alt="Employés"> |
+
+### Rapports PDF et Excel
+
+Réservé aux comptes autorisés à consulter les rapports.
+
+1. Menu **Gestion → Rapports**.
+2. Choisir les dates **Du** / **au** puis **Afficher**, ou un raccourci : **Aujourd'hui**, **7 jours**, **Ce mois**.
+3. Cliquer **Export PDF** ou **Export Excel** et choisir où enregistrer le fichier.
+4. Ouvrir le fichier avec un lecteur PDF ou avec Excel.
+
+<img src="documentation/captures/desktop/rapports.png" alt="Page Rapports">
+
+Le classeur Excel contient quatre feuilles : *Synthèse*, *Ventes par jour*, *Produits* et *Consommation*.
+
+| Export PDF (page 1) | Export Excel (feuille Synthèse) |
+|---|---|
+| <img src="documentation/captures/rapports/pdf.png" alt="Rapport PDF"> | <img src="documentation/captures/rapports/excel.png" alt="Rapport Excel"> |
 
 ## Démarrage
 
@@ -20,8 +54,10 @@ Prérequis : Java 17, Maven 3.9+, Docker Desktop, Flutter (mobile). Commandes Po
    `DB_PASSWORD`, `JWT_SECRET` (32 caractères minimum) et `CAFE_ADMIN_PASSWORD`.
 2. Lancer PostgreSQL, l'API et la sauvegarde : `docker compose -f infrastructure/docker-compose.yml up -d --build`
 3. Desktop : `mvn -f desktop/pom.xml javafx:run` (compte `admin`).
-4. Mobile : `cd mobile; flutter run`. L'adresse du serveur est fixée dans `mobile/lib/main.dart`
-   (`serverUrl`, accès Tailscale Funnel).
+4. Mobile : `cd mobile; flutter run`.
+
+L'adresse du serveur est écrite dans le code des deux applications : voir
+[Installation](documentation/installation.md#3-adresse-du-serveur-et-accès-à-distance).
 
 Si `CAFE_ADMIN_PASSWORD` est vide, un mot de passe aléatoire est écrit une fois dans les journaux de l'API.
 
@@ -35,6 +71,14 @@ d'audit (`/api/audit`). Les autres comptes, `admin` compris, ne peuvent ni le mo
 
 Le compte est créé une seule fois ; changer ensuite la variable ne change pas son mot de passe.
 
+Sur le desktop, ce compte dispose en plus de trois groupes de menu :
+
+| Menu | Pages |
+|---|---|
+| Maintenance | Journal d'audit, état du système et sauvegardes, sécurité des comptes |
+| Application | Droits des rôles, paramètres du café, modules, mode maintenance |
+| Corrections | Annuler un paiement, rouvrir une caisse, restaurer un employé, export et remise à zéro |
+
 ## Accès à distance (Tailscale Funnel)
 
 Le PC serveur reçoit une adresse publique `https://cafe.<votre-réseau>.ts.net` ; les téléphones n'installent rien.
@@ -45,8 +89,8 @@ Le PC serveur reçoit une adresse publique `https://cafe.<votre-réseau>.ts.net`
 3. Page **Settings → Keys**, **Generate auth key**.
 4. Dans `infrastructure/.env` (jamais dans Git), ajouter `COMPOSE_PROFILES=distance` et `TS_AUTHKEY=<la clé>`.
 5. `docker compose -f infrastructure/docker-compose.yml up -d`
-6. Desktop → Paramètres → **Accès à distance** : copier l'adresse et la saisir sur le téléphone.
-   La première mise en ligne peut prendre 10 minutes.
+6. Desktop → Paramètres → **Accès à distance** : vérifier l'adresse publique, qui doit être celle écrite
+   dans les applications. La première mise en ligne peut prendre 10 minutes.
 7. Page **Machines**, menu du PC « cafe », **Disable key expiry** pour éviter les reconnexions.
 
 L'API est alors accessible à tout Internet : utiliser des mots de passe longs, surtout pour `admin`
