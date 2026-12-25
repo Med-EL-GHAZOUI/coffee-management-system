@@ -17,4 +17,6 @@ public class RefreshToken {
     private UUID userId;
     private Instant expiresAt;
     private boolean revoked;
+    private String userAgent;
+    private Instant createdAt = Instant.now();
 }
